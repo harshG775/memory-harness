@@ -2,6 +2,7 @@ import { RiArrowLeftLine, RiFileTextLine, RiListCheck2, RiPriceTag3Line } from "
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
@@ -94,7 +95,6 @@ function RouteComponent() {
                 <Link
                     to="/memories"
                     className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-                    replace
                 >
                     <RiArrowLeftLine className="size-4" />
                     Memories

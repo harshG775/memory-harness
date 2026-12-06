@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteRouteImport } from './routes/_authed/route'
 import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known/$'
-import { Route as AuthedMemoriesRouteRouteImport } from './routes/_authed/memories/route'
 import { Route as PublicConsentRouteImport } from './routes/_public/consent'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as McpIndexRouteImport } from './routes/mcp/index'
@@ -20,8 +19,6 @@ import { Route as AuthedConnectionsIndexRouteImport } from './routes/_authed/con
 import { Route as AuthedMemoriesIndexRouteImport } from './routes/_authed/memories/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiLogosSlugRouteImport } from './routes/api/logos/$slug'
-import { Route as TestMemoriesIndexRouteImport } from './routes/test/memories/index'
-import { Route as TestMemoriesIdRouteImport } from './routes/test/memories/$id'
 import { Route as AuthedMemoriesIdIndexRouteImport } from './routes/_authed/memories/$id/index'
 import { Route as AuthedMemoriesNewIndexRouteImport } from './routes/_authed/memories/new/index'
 
@@ -38,11 +35,6 @@ const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
   id: '/.well-known/$',
   path: '/.well-known/$',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthedMemoriesRouteRoute = AuthedMemoriesRouteRouteImport.update({
-  id: '/memories',
-  path: '/memories',
-  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const PublicConsentRoute = PublicConsentRouteImport.update({
   id: '/_public/consent',
@@ -65,9 +57,9 @@ const AuthedConnectionsIndexRoute = AuthedConnectionsIndexRouteImport.update({
   getParentRoute: () => AuthedRouteRoute,
 } as any)
 const AuthedMemoriesIndexRoute = AuthedMemoriesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthedMemoriesRouteRoute,
+  id: '/memories/',
+  path: '/memories/',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -79,40 +71,27 @@ const ApiLogosSlugRoute = ApiLogosSlugRouteImport.update({
   path: '/api/logos/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TestMemoriesIndexRoute = TestMemoriesIndexRouteImport.update({
-  id: '/test/memories/',
-  path: '/test/memories/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TestMemoriesIdRoute = TestMemoriesIdRouteImport.update({
-  id: '/test/memories/$id',
-  path: '/test/memories/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthedMemoriesIdIndexRoute = AuthedMemoriesIdIndexRouteImport.update({
-  id: '/$id/',
-  path: '/$id/',
-  getParentRoute: () => AuthedMemoriesRouteRoute,
+  id: '/memories/$id/',
+  path: '/memories/$id/',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
 const AuthedMemoriesNewIndexRoute = AuthedMemoriesNewIndexRouteImport.update({
-  id: '/new/',
-  path: '/new/',
-  getParentRoute: () => AuthedMemoriesRouteRoute,
+  id: '/memories/new/',
+  path: '/memories/new/',
+  getParentRoute: () => AuthedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/memories': typeof AuthedMemoriesRouteRouteWithChildren
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/consent': typeof PublicConsentRoute
   '/sign-in': typeof PublicSignInRoute
   '/mcp/': typeof McpIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/logos/$slug': typeof ApiLogosSlugRoute
-  '/test/memories/$id': typeof TestMemoriesIdRoute
   '/connections/': typeof AuthedConnectionsIndexRoute
   '/memories/': typeof AuthedMemoriesIndexRoute
-  '/test/memories/': typeof TestMemoriesIndexRoute
   '/memories/$id/': typeof AuthedMemoriesIdIndexRoute
   '/memories/new/': typeof AuthedMemoriesNewIndexRoute
 }
@@ -124,10 +103,8 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/logos/$slug': typeof ApiLogosSlugRoute
-  '/test/memories/$id': typeof TestMemoriesIdRoute
   '/connections': typeof AuthedConnectionsIndexRoute
   '/memories': typeof AuthedMemoriesIndexRoute
-  '/test/memories': typeof TestMemoriesIndexRoute
   '/memories/$id': typeof AuthedMemoriesIdIndexRoute
   '/memories/new': typeof AuthedMemoriesNewIndexRoute
 }
@@ -135,17 +112,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteRouteWithChildren
-  '/_authed/memories': typeof AuthedMemoriesRouteRouteWithChildren
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/_public/consent': typeof PublicConsentRoute
   '/_public/sign-in': typeof PublicSignInRoute
   '/mcp/': typeof McpIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/logos/$slug': typeof ApiLogosSlugRoute
-  '/test/memories/$id': typeof TestMemoriesIdRoute
   '/_authed/connections/': typeof AuthedConnectionsIndexRoute
   '/_authed/memories/': typeof AuthedMemoriesIndexRoute
-  '/test/memories/': typeof TestMemoriesIndexRoute
   '/_authed/memories/$id/': typeof AuthedMemoriesIdIndexRoute
   '/_authed/memories/new/': typeof AuthedMemoriesNewIndexRoute
 }
@@ -153,17 +127,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/memories'
     | '/.well-known/$'
     | '/consent'
     | '/sign-in'
     | '/mcp/'
     | '/api/auth/$'
     | '/api/logos/$slug'
-    | '/test/memories/$id'
     | '/connections/'
     | '/memories/'
-    | '/test/memories/'
     | '/memories/$id/'
     | '/memories/new/'
   fileRoutesByTo: FileRoutesByTo
@@ -175,27 +146,22 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/api/auth/$'
     | '/api/logos/$slug'
-    | '/test/memories/$id'
     | '/connections'
     | '/memories'
-    | '/test/memories'
     | '/memories/$id'
     | '/memories/new'
   id:
     | '__root__'
     | '/'
     | '/_authed'
-    | '/_authed/memories'
     | '/.well-known/$'
     | '/_public/consent'
     | '/_public/sign-in'
     | '/mcp/'
     | '/api/auth/$'
     | '/api/logos/$slug'
-    | '/test/memories/$id'
     | '/_authed/connections/'
     | '/_authed/memories/'
-    | '/test/memories/'
     | '/_authed/memories/$id/'
     | '/_authed/memories/new/'
   fileRoutesById: FileRoutesById
@@ -209,8 +175,6 @@ export interface RootRouteChildren {
   McpIndexRoute: typeof McpIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiLogosSlugRoute: typeof ApiLogosSlugRoute
-  TestMemoriesIdRoute: typeof TestMemoriesIdRoute
-  TestMemoriesIndexRoute: typeof TestMemoriesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -235,13 +199,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/.well-known/$'
       preLoaderRoute: typeof DotwellKnownSplatRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authed/memories': {
-      id: '/_authed/memories'
-      path: '/memories'
-      fullPath: '/memories'
-      preLoaderRoute: typeof AuthedMemoriesRouteRouteImport
-      parentRoute: typeof AuthedRouteRoute
     }
     '/_public/consent': {
       id: '/_public/consent'
@@ -273,10 +230,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authed/memories/': {
       id: '/_authed/memories/'
-      path: '/'
+      path: '/memories'
       fullPath: '/memories/'
       preLoaderRoute: typeof AuthedMemoriesIndexRouteImport
-      parentRoute: typeof AuthedMemoriesRouteRoute
+      parentRoute: typeof AuthedRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -292,60 +249,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLogosSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/test/memories/': {
-      id: '/test/memories/'
-      path: '/test/memories'
-      fullPath: '/test/memories/'
-      preLoaderRoute: typeof TestMemoriesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/test/memories/$id': {
-      id: '/test/memories/$id'
-      path: '/test/memories/$id'
-      fullPath: '/test/memories/$id'
-      preLoaderRoute: typeof TestMemoriesIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authed/memories/$id/': {
       id: '/_authed/memories/$id/'
-      path: '/$id'
+      path: '/memories/$id'
       fullPath: '/memories/$id/'
       preLoaderRoute: typeof AuthedMemoriesIdIndexRouteImport
-      parentRoute: typeof AuthedMemoriesRouteRoute
+      parentRoute: typeof AuthedRouteRoute
     }
     '/_authed/memories/new/': {
       id: '/_authed/memories/new/'
-      path: '/new'
+      path: '/memories/new'
       fullPath: '/memories/new/'
       preLoaderRoute: typeof AuthedMemoriesNewIndexRouteImport
-      parentRoute: typeof AuthedMemoriesRouteRoute
+      parentRoute: typeof AuthedRouteRoute
     }
   }
 }
 
-interface AuthedMemoriesRouteRouteChildren {
+interface AuthedRouteRouteChildren {
+  AuthedConnectionsIndexRoute: typeof AuthedConnectionsIndexRoute
   AuthedMemoriesIndexRoute: typeof AuthedMemoriesIndexRoute
   AuthedMemoriesIdIndexRoute: typeof AuthedMemoriesIdIndexRoute
   AuthedMemoriesNewIndexRoute: typeof AuthedMemoriesNewIndexRoute
 }
 
-const AuthedMemoriesRouteRouteChildren: AuthedMemoriesRouteRouteChildren = {
+const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
+  AuthedConnectionsIndexRoute: AuthedConnectionsIndexRoute,
   AuthedMemoriesIndexRoute: AuthedMemoriesIndexRoute,
   AuthedMemoriesIdIndexRoute: AuthedMemoriesIdIndexRoute,
   AuthedMemoriesNewIndexRoute: AuthedMemoriesNewIndexRoute,
-}
-
-const AuthedMemoriesRouteRouteWithChildren =
-  AuthedMemoriesRouteRoute._addFileChildren(AuthedMemoriesRouteRouteChildren)
-
-interface AuthedRouteRouteChildren {
-  AuthedMemoriesRouteRoute: typeof AuthedMemoriesRouteRouteWithChildren
-  AuthedConnectionsIndexRoute: typeof AuthedConnectionsIndexRoute
-}
-
-const AuthedRouteRouteChildren: AuthedRouteRouteChildren = {
-  AuthedMemoriesRouteRoute: AuthedMemoriesRouteRouteWithChildren,
-  AuthedConnectionsIndexRoute: AuthedConnectionsIndexRoute,
 }
 
 const AuthedRouteRouteWithChildren = AuthedRouteRoute._addFileChildren(
@@ -361,8 +293,6 @@ const rootRouteChildren: RootRouteChildren = {
   McpIndexRoute: McpIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiLogosSlugRoute: ApiLogosSlugRoute,
-  TestMemoriesIdRoute: TestMemoriesIdRoute,
-  TestMemoriesIndexRoute: TestMemoriesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
