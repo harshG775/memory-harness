@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, or, sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
+
 import { db } from "../db";
 import { categoryIdEnum, memory } from "../db/schema/memory-schema";
 import { parseFrontMatter } from "../memory/markdown";
@@ -26,11 +29,17 @@ const memoryPayloadSchema = z.object({
     content: z.string().default(""),
 });
 
+/** `column LIKE %term%` with the term's own `%`/`_`/`\` treated literally. */
+const likeEscaped = (column: SQL | AnySQLiteColumn, term: string) =>
+    sql`${column} LIKE ${`%${term.replace(/[\\%_]/g, "\\$&")}%`} ESCAPE '\\'`;
+
 export const getMemoriesFn = createServerFn({ method: "GET" })
     .middleware([authedMiddleware])
     .validator(
         z.object({
             categoryId: z.enum(categoryIdEnum.enumValues).optional(),
+            /** Case-insensitive substring match on name or description. */
+            q: z.string().trim().max(200).optional(),
             sortBy: z.enum(sortByEnum).default("updatedAt"),
             sortOrder: z.enum(sortOrderEnum).default("desc"),
             limit: z.number().int().positive().max(100).default(20),
@@ -42,6 +51,7 @@ export const getMemoriesFn = createServerFn({ method: "GET" })
             eq(memory.userId, context.session.user.id),
             isNull(memory.deletedAt),
             data.categoryId ? eq(memory.categoryId, data.categoryId) : undefined,
+            data.q ? or(likeEscaped(memory.name, data.q), likeEscaped(memory.description, data.q)) : undefined,
         );
 
         const sortColumn = SORT_COLUMNS[data.sortBy];
