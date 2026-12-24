@@ -1,0 +1,10 @@
+# pnpm
+/devtools-vite-plugin
+/drizzle
+/migrate-from-nextjs
+/migrate-from-react-router
+/react-router
+/react-start
+/router-core
+/router-query
+# pnpm end
