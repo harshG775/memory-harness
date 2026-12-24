@@ -1,82 +1,102 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { ChevronRight, House, Trash2 } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from "#/components/ui/button";
+import { FOLDERS, toneOf } from "#/components/memory-folders";
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarMenuSub,
-    SidebarMenuSubButton,
-    SidebarMenuSubItem,
     SidebarRail,
+    SidebarTrigger,
     useSidebar,
 } from "#/components/ui/sidebar";
-import { signOut } from "#/packages/auth/auth.functions";
+import { UserMenu } from "#/components/user-menu";
 import { MEMORY_TREE } from "#/packages/memory/virtual-path";
 
-type Props = { email: string; memories: { path: string; deletedAt: Date | null }[] };
+type Props = {
+    user: { name: string; email: string };
+    memories: { path: string; deletedAt: Date | null }[];
+};
 
-export function AppSidebar({ email, memories }: Props) {
+const ITEM = "h-9 gap-3 text-[0.9375rem] hover:bg-sidebar-accent/50";
+
+export function AppSidebar({ user, memories }: Props) {
     const pathname = useLocation({ select: (location) => location.pathname });
     const { setOpenMobile } = useSidebar();
+    const [closed, setClosed] = useState<string[]>([]);
     const closeOnMobile = () => setOpenMobile(false);
     const live = memories.filter(({ deletedAt }) => !deletedAt);
     const binCount = memories.length - live.length;
 
-    async function handleSignOut() {
-        await signOut();
-        window.location.assign("/sign-in");
-    }
+    const toggle = (type: string) =>
+        setClosed((types) => (types.includes(type) ? types.filter((other) => other !== type) : [...types, type]));
 
     return (
         <Sidebar>
-            <SidebarHeader>
-                <Link to="/" className="px-2 py-1 font-semibold">
+            <SidebarHeader className="h-14 flex-row items-center px-4">
+                <SidebarTrigger />
+                <Link to="/" className="text-lg font-semibold tracking-tight">
                     memory-harness
                 </Link>
             </SidebarHeader>
-            <SidebarContent>
+            <SidebarContent className="gap-0">
                 <SidebarGroup>
                     <SidebarMenu>
                         <SidebarMenuItem>
                             <SidebarMenuButton
+                                className={ITEM}
                                 isActive={pathname === "/dashboard"}
-                                render={<Link to="/dashboard" onClick={closeOnMobile} />}
+                                render={
+                                    <Link to="/dashboard" activeOptions={{ exact: true }} onClick={closeOnMobile} />
+                                }
                             >
-                                Overview
+                                <House />
+                                <span>Overview</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                             <SidebarMenuButton
+                                className={ITEM}
                                 isActive={pathname === "/dashboard/bin"}
                                 render={<Link to="/dashboard/bin" onClick={closeOnMobile} />}
                             >
-                                Recycle bin
+                                <Trash2 />
+                                <span>Recycle bin</span>
                             </SidebarMenuButton>
-                            {binCount > 0 && <SidebarMenuBadge>{binCount}</SidebarMenuBadge>}
+                            {binCount > 0 && <SidebarMenuBadge className="top-2!">{binCount}</SidebarMenuBadge>}
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarGroup>
-                <SidebarGroup>
-                    <SidebarGroupLabel>Memory</SidebarGroupLabel>
-                    <SidebarMenu className="font-mono">
-                        {Object.entries(MEMORY_TREE).map(([type, categories]) => (
-                            <SidebarMenuItem key={type}>
-                                <div className="px-2 py-1 text-sm">{type}/</div>
-                                <SidebarMenuSub>
+                {Object.entries(MEMORY_TREE).map(([type, categories]) => {
+                    const isOpen = !closed.includes(type);
+                    return (
+                        <SidebarGroup key={type} className="py-1" style={toneOf(type)}>
+                            <button
+                                type="button"
+                                aria-expanded={isOpen}
+                                onClick={() => toggle(type)}
+                                className="flex h-8 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground capitalize ring-sidebar-ring outline-hidden hover:text-foreground focus-visible:ring-2"
+                            >
+                                {type}
+                                <ChevronRight className={`size-4 transition-transform ${isOpen ? "rotate-90" : ""}`} />
+                            </button>
+                            {isOpen && (
+                                <SidebarMenu>
                                     {categories.map((category) => {
                                         const folder = `${type}/${category}`;
+                                        const { title, icon: Icon } = FOLDERS[category];
                                         const count = live.filter(({ path }) => path.startsWith(`${folder}/`)).length;
                                         return (
-                                            <SidebarMenuSubItem key={category}>
-                                                <SidebarMenuSubButton
+                                            <SidebarMenuItem key={category}>
+                                                <SidebarMenuButton
+                                                    className={`${ITEM} data-active:bg-(--tone)/15`}
                                                     isActive={pathname === `/dashboard/${folder}`}
                                                     render={
                                                         <Link
@@ -86,25 +106,23 @@ export function AppSidebar({ email, memories }: Props) {
                                                         />
                                                     }
                                                 >
-                                                    <span className="flex-1">{category}/</span>
-                                                    {count > 0 && <span className="text-xs tabular-nums">{count}</span>}
-                                                </SidebarMenuSubButton>
-                                            </SidebarMenuSubItem>
+                                                    <Icon className="text-(--tone)" />
+                                                    <span>{title}</span>
+                                                </SidebarMenuButton>
+                                                {count > 0 && (
+                                                    <SidebarMenuBadge className="top-2!">{count}</SidebarMenuBadge>
+                                                )}
+                                            </SidebarMenuItem>
                                         );
                                     })}
-                                </SidebarMenuSub>
-                            </SidebarMenuItem>
-                        ))}
-                    </SidebarMenu>
-                </SidebarGroup>
+                                </SidebarMenu>
+                            )}
+                        </SidebarGroup>
+                    );
+                })}
             </SidebarContent>
-            <SidebarFooter>
-                <p className="truncate px-2 text-sm text-muted-foreground" title={email}>
-                    {email}
-                </p>
-                <Button variant="ghost" className="justify-start" onClick={handleSignOut}>
-                    Sign out
-                </Button>
+            <SidebarFooter className="border-t">
+                <UserMenu name={user.name} email={user.email} />
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>

@@ -4,7 +4,7 @@ import { db } from "#/packages/db";
 import { memory } from "#/packages/db/schema";
 
 import { deleteVector, EMBEDDING_MODEL, queryVectors, upsertVector } from "./embeddings";
-import type { MemoryPath } from "./virtual-path";
+import type { MemoryFolder, MemoryPath } from "./virtual-path";
 
 // Keeps a memory small enough to embed as one vector.
 export const MAX_MEMORY_BYTES = 16_000;
@@ -19,6 +19,23 @@ export function readMemory(userId: string, path: MemoryPath) {
     return db.query.memory.findFirst({
         columns: { path: true, version: true, content: true, updatedAt: true },
         where: { userId, path, deletedAt: { isNull: true } },
+    });
+}
+
+// The recycle bin can hold several copies of one path, so they are told apart by id.
+export function readDeletedMemories(userId: string, path: MemoryPath) {
+    return db.query.memory.findMany({
+        columns: { id: true, content: true, deletedAt: true },
+        where: { userId, path, deletedAt: { isNotNull: true } },
+        orderBy: { deletedAt: "desc" },
+    });
+}
+
+export function listAllMemories(userId: string, folder?: MemoryFolder) {
+    return db.query.memory.findMany({
+        columns: { id: true, path: true, version: true, updatedAt: true, deletedAt: true },
+        where: { userId, ...(folder && { path: { like: `${folder}/%` } }) },
+        orderBy: { path: "asc" },
     });
 }
 
@@ -53,7 +70,10 @@ export async function writeMemory(userId: string, { path, content, ifVersion }: 
         );
     }
 
-    return { version: row.version, isIndexed: await indexMemory(userId, { ...row, path, content }) };
+    const isIndexed = await indexMemory(userId, { ...row, path, content });
+    // Lets an AI client notice an older copy it could restore or merge.
+    const deletedCopies = ifVersion === "new" ? (await readDeletedMemories(userId, path)).length : 0;
+    return { version: row.version, isIndexed, ...(deletedCopies > 0 && { deletedCopies }) };
 }
 
 // The row is already saved, so an embedding failure must not fail the request.
@@ -71,24 +91,14 @@ async function indexMemory(userId: string, row: { id: string; version: number; p
     }
 }
 
-// Search skips deleted rows anyway, so a vector left behind is harmless.
-async function removeVector(id: string) {
-    try {
-        await deleteVector(id);
-    } catch (error) {
-        console.error(`[memory] could not delete the vector of ${id}:`, error);
-    }
-}
-
+// The vector stays, so search still finds a deleted memory until it is deleted forever.
 export async function deleteMemory(userId: string, { path, ifVersion }: { path: MemoryPath; ifVersion: number }) {
     const [row] = await db
         .update(memory)
-        .set({ deletedAt: new Date(), embeddingModel: null, version: sql`${memory.version} + 1` })
+        .set({ deletedAt: new Date(), version: sql`${memory.version} + 1` })
         .where(and(isLive(userId, path), eq(memory.version, ifVersion)))
         .returning({ id: memory.id });
     if (!row) throw new Error(`${path} is not at version ${ifVersion}. Read it again before deleting.`);
-
-    await removeVector(row.id);
 }
 
 export async function restoreMemory(userId: string, id: string) {
@@ -97,35 +107,53 @@ export async function restoreMemory(userId: string, id: string) {
         where: { id, userId, deletedAt: { isNotNull: true } },
     });
     if (!deleted) throw new Error("This memory is no longer in the recycle bin.");
-    if (await readMemory(userId, deleted.path)) {
-        throw new Error(`A newer memory is at ${deleted.path}. Move it to the bin first.`);
-    }
+
+    const taken = `${deleted.path} has a newer memory. Move that one to the bin first.`;
+    if (await readMemory(userId, deleted.path)) throw new Error(taken);
 
     const [row] = await db
         .update(memory)
         .set({ deletedAt: null, version: sql`${memory.version} + 1` })
         .where(isDeleted(userId, id))
-        .returning({ id: memory.id, version: memory.version, content: memory.content });
-    if (row) await indexMemory(userId, { ...row, path: deleted.path });
+        .returning({
+            id: memory.id,
+            version: memory.version,
+            content: memory.content,
+            embeddingModel: memory.embeddingModel,
+        });
+    if (!row) throw new Error("This memory is no longer in the recycle bin.");
+
+    if (!row.embeddingModel) await indexMemory(userId, { ...row, path: deleted.path });
+    return { path: deleted.path, version: row.version };
 }
 
 export async function purgeMemory(userId: string, id: string) {
     const [row] = await db.delete(memory).where(isDeleted(userId, id)).returning({ id: memory.id });
-    if (row) await removeVector(row.id);
+    if (!row) return;
+
+    // Search skips rows that are gone, so a vector left behind is harmless.
+    try {
+        await deleteVector(row.id);
+    } catch (error) {
+        console.error(`[memory] could not delete the vector of ${row.id}:`, error);
+    }
 }
 
 export async function searchMemories(userId: string, query: string, limit: number) {
     const matches = await queryVectors(userId, query, limit);
     if (matches.length === 0) return [];
 
-    // D1 is the source of truth: a vector whose row is gone or deleted is skipped.
+    // D1 is the source of truth: a vector whose row is gone is skipped.
     const rows = await db.query.memory.findMany({
-        columns: { id: true, path: true, version: true, content: true },
-        where: { userId, id: { in: matches.map(({ id }) => id) }, deletedAt: { isNull: true } },
+        columns: { id: true, path: true, version: true, content: true, deletedAt: true },
+        where: { userId, id: { in: matches.map(({ id }) => id) } },
     });
 
     return matches.flatMap(({ id, score }) => {
         const row = rows.find((candidate) => candidate.id === id);
-        return row ? [{ path: row.path, version: row.version, score, preview: row.content.slice(0, 300) }] : [];
+        if (!row) return [];
+        const { path, version, content, deletedAt } = row;
+        const result = { path, version, score, preview: content.slice(0, 300) };
+        return [deletedAt ? { ...result, id, deletedAt } : result];
     });
 }
