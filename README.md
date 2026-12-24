@@ -1,96 +1,211 @@
-# memory-harness
+Welcome to your new TanStack Start app!
 
-A hosted long-term memory server for AI assistants, exposed over [MCP](https://modelcontextprotocol.io). Memories are short markdown entries organized by category, with optimistic concurrency and full-text search. There is also a web UI for browsing and editing them.
+# Getting Started
 
-Live at `https://memory-harness.hgaur491.workers.dev`. The MCP endpoint is `/mcp`.
+To run this application:
 
-## Stack
-
-- **App**: [TanStack Start](https://tanstack.com/start) (React) on **Cloudflare Workers**
-- **Database**: **Cloudflare D1** (SQLite) via [Drizzle ORM](https://orm.drizzle.team). Full-text search uses FTS5.
-- **Auth**: [better-auth](https://better-auth.com). It handles email/password + email OTP for the UI, and acts as an OAuth 2.1 provider with dynamic client registration for MCP clients.
-
-## MCP tools
-
-Every tool is scoped to the authenticated user.
-
-| Tool | Purpose |
-| --- | --- |
-| `memory_read` | Fetch one entry by path |
-| `memory_write` | Create (`if_version: "new"`) or overwrite (`if_version: <n>`) an entry |
-| `memory_append` | Append text to an entry |
-| `memory_str_replace` | Replace a substring that occurs exactly once |
-| `memory_list` | List entries, filterable by category / path prefix, cursor-paginated |
-| `memory_search` | Full-text search over name, description and content |
-| `memory_delete` | Soft delete |
-
-Paths look like `<category>/<name>.md`, where category is one of `you`, `topics`, `areas`, `people`, `sessions`. Every write requires `if_version`. A stale version is rejected, so two clients can't silently overwrite each other.
-
-### Connecting from Claude Code
-
-```sh
-claude mcp add --transport http memory-harness https://memory-harness.hgaur491.workers.dev/mcp
-```
-
-Then authenticate via `/mcp` in Claude Code. For local development, point it at `http://localhost:3000/mcp` instead.
-
-## Development
-
-Requires Node and pnpm.
-
-```sh
+```bash
 pnpm install
-cp .env.example .env   # then fill in, see below
-pnpm db:migrate        # create tables in the local D1 database
-pnpm dev               # http://localhost:3000
+pnpm dev
 ```
 
-### Environment
+# Building For Production
 
-`.env`:
+To build this application for production:
 
-```sh
-SERVER_URL=http://localhost:3000
-BETTER_AUTH_SECRET=...           # any long random string
-
-# Only needed for drizzle-kit push / studio against the remote database
-CLOUDFLARE_ACCOUNT_ID=...        # `pnpm wrangler whoami`
-CLOUDFLARE_DATABASE_ID=...       # `database_id` in wrangler.jsonc
-CLOUDFLARE_D1_TOKEN=...          # API token with Account → D1 → Edit
+```bash
+pnpm build
 ```
 
-Email OTP codes are logged to the server console. No email provider is wired up yet.
+## Styling
 
-### Local database
+This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
 
-`pnpm dev` runs against a local D1 (SQLite) database. It lives under `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/<hash>.sqlite` and is separate from production.
+### Removing Tailwind CSS
 
-- Query it: `pnpm wrangler d1 execute memory-harness --local --command "select path, version from memory"`
-- Reset it: delete `.wrangler/state/v3/d1`, then run `pnpm db:migrate`
+If you prefer not to use Tailwind CSS:
 
-### Schema changes
+1. Remove the demo pages in `src/routes/demo/`
+2. Replace the Tailwind import in `src/styles.css` with your own styles
+3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
+4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
 
-The schema lives in `src/lib/db/schema/`.
+## Deploy to Cloudflare Workers
 
-```sh
-pnpm db:generate          # write a new migration to src/lib/db/migrations/
-pnpm db:migrate           # apply to local D1
-pnpm db:migrate:remote    # apply to production D1
+This project uses the Cloudflare Vite plugin (configured in `vite.config.ts`) and `wrangler.jsonc`:
+
+1. Install Wrangler: `npm install -g wrangler`
+2. Authenticate: `wrangler login`
+3. Deploy: `npx wrangler deploy`
+
+For production env vars, run `wrangler secret put MY_VAR` for each secret listed in `.env.example`. Public (non-secret) vars go in `wrangler.jsonc` under `vars`.
+
+KV, D1, R2, and Durable Object bindings are configured in `wrangler.jsonc` — see https://developers.cloudflare.com/workers/wrangler/configuration/.
+
+## T3Env
+
+- You can use T3Env to add type safety to your environment variables.
+- Add Environment variables to the `src/env.mjs` file.
+- Use the environment variables in your code.
+
+### Usage
+
+```ts
+import { env } from "#/env";
+
+console.log(env.VITE_APP_TITLE);
 ```
 
-Migrations are applied by wrangler (`wrangler d1 migrations apply`), not drizzle-kit. Drizzle writes each migration as `<name>/migration.sql`, so `wrangler.jsonc` sets `migrations_pattern` to match that layout.
+## Themer
 
-**Full-text search** runs on the FTS5 virtual table `memory_fts`. Triggers keep it in sync with `memory`. It is defined in a hand-written migration (`*_memory_fts`) and described for queries in `src/lib/db/fts.ts`. That file sits outside `schema/` on purpose, so drizzle-kit doesn't try to manage it. If you add searchable columns to `memory`, update those triggers in a new custom migration (`pnpm drizzle-kit generate --custom --name <name>`).
+`src/integrations/themer/provider.tsx` connects `@lonik/themer` to the root document. Use `useTheme` from `@lonik/themer` to read the current theme or switch between `light`, `dark`, and `system`.
 
-## Deploy
+The existing header toggle uses the provider. The storage adapter preserves the scaffold's `theme` preference, including its `auto` value for system mode, and listens for changes from other tabs.
 
-```sh
-pnpm db:migrate:remote   # if there are new migrations
-pnpm deploy              # vite build + wrangler deploy
+## Routing
+
+This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
+
+### Adding A Route
+
+To add a new route to your application just add a new file in the `./src/routes` directory.
+
+TanStack will automatically generate the content of the route file for you.
+
+Now that you have two routes you can use a `Link` component to navigate between them.
+
+### Adding Links
+
+To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
+
+```tsx
+import { Link } from "@tanstack/react-router";
 ```
 
-## Design notes
+Then anywhere in your JSX you can use it like so:
 
-- **Why D1**: the app originally used Neon Postgres. Neon's free tier suspends compute when idle, and every query crossed clouds, so infrequent MCP calls were slow. D1 is a Worker binding in the same datacenter, with no cold start and no network hop.
-- **No interactive transactions** on D1. Every write is a single atomic statement: a version-checked `UPDATE ... WHERE version = ?`, or an `INSERT ... ON CONFLICT` that revives a soft-deleted row.
-- **Vector / semantic search** is not implemented. D1 can't load native extensions like `sqlite-vec`. If semantic search is ever needed, the plan is to pair D1 with Cloudflare Vectorize.
+```tsx
+<Link to="/about">About</Link>
+```
+
+This will create a link that will navigate to the `/about` route.
+
+More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
+
+### Using A Layout
+
+In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
+
+Here is an example layout that includes a header:
+
+```tsx
+import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+
+export const Route = createRootRoute({
+    head: () => ({
+        meta: [
+            { charSet: "utf-8" },
+            { name: "viewport", content: "width=device-width, initial-scale=1" },
+            { title: "My App" },
+        ],
+    }),
+    shellComponent: ({ children }) => (
+        <html lang="en">
+            <head>
+                <HeadContent />
+            </head>
+            <body>
+                <header>
+                    <nav>
+                        <Link to="/">Home</Link>
+                        <Link to="/about">About</Link>
+                    </nav>
+                </header>
+                {children}
+                <Scripts />
+            </body>
+        </html>
+    ),
+});
+```
+
+More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
+
+## Server Functions
+
+TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
+
+```tsx
+import { createServerFn } from "@tanstack/react-start";
+
+const getServerTime = createServerFn({
+    method: "GET",
+}).handler(async () => {
+    return new Date().toISOString();
+});
+
+// Use in a component
+function MyComponent() {
+    const [time, setTime] = useState("");
+
+    useEffect(() => {
+        getServerTime().then(setTime);
+    }, []);
+
+    return <div>Server time: {time}</div>;
+}
+```
+
+## API Routes
+
+You can create API routes by using the `server` property in your route definitions:
+
+```tsx
+import { createFileRoute } from "@tanstack/react-router";
+import { json } from "@tanstack/react-start";
+
+export const Route = createFileRoute("/api/hello")({
+    server: {
+        handlers: {
+            GET: () => json({ message: "Hello, World!" }),
+        },
+    },
+});
+```
+
+## Data Fetching
+
+There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
+
+For example:
+
+```tsx
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/people")({
+    loader: async () => {
+        const response = await fetch("https://swapi.dev/api/people");
+        return response.json();
+    },
+    component: PeopleComponent,
+});
+
+function PeopleComponent() {
+    const data = Route.useLoaderData();
+    return (
+        <ul>
+            {data.results.map((person) => (
+                <li key={person.name}>{person.name}</li>
+            ))}
+        </ul>
+    );
+}
+```
+
+Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
+
+# Learn More
+
+You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
+
+For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).

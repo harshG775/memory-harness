@@ -11,4 +11,7 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
-memory-harness
+mcp-todos.json
+!.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
