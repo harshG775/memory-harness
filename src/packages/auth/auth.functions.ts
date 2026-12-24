@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { createAuth } from "#/packages/auth/auth";
+import { createAuth, MCP_RESOURCE } from "#/packages/auth/auth";
 
 export const getSession = createServerFn({ method: "GET" }).handler(async () => {
     return createAuth().api.getSession({ headers: getRequestHeaders() });
@@ -25,3 +25,5 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
         headers: getRequestHeaders(),
     });
 });
+
+export const getMcpUrl = createServerFn({ method: "GET" }).handler(() => MCP_RESOURCE);

@@ -20,6 +20,7 @@ import { Route as AuthedConsentRouteImport } from './routes/_authed/consent'
 import { Route as AuthedDashboardRouteRouteImport } from './routes/_authed/dashboard/route'
 import { Route as AuthedDashboardIndexRouteImport } from './routes/_authed/dashboard/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AuthedDashboardTypeCategoryRouteImport } from './routes/_authed/dashboard/$type.$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -74,6 +75,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedDashboardTypeCategoryRoute =
+  AuthedDashboardTypeCategoryRouteImport.update({
+    id: '/$type/$category',
+    path: '/$type/$category',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/consent': typeof AuthedConsentRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof AuthedDashboardIndexRoute
+  '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -95,6 +103,7 @@ export interface FileRoutesByTo {
   '/consent': typeof AuthedConsentRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof AuthedDashboardIndexRoute
+  '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -109,6 +118,7 @@ export interface FileRoutesById {
   '/_authed/consent': typeof AuthedConsentRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
+  '/_authed/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/consent'
     | '/api/auth/$'
     | '/dashboard/'
+    | '/dashboard/$type/$category'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/consent'
     | '/api/auth/$'
     | '/dashboard'
+    | '/dashboard/$type/$category'
   id:
     | '__root__'
     | '/'
@@ -145,6 +157,7 @@ export interface FileRouteTypes {
     | '/_authed/consent'
     | '/api/auth/$'
     | '/_authed/dashboard/'
+    | '/_authed/dashboard/$type/$category'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -235,6 +248,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/dashboard/$type/$category': {
+      id: '/_authed/dashboard/$type/$category'
+      path: '/$type/$category'
+      fullPath: '/dashboard/$type/$category'
+      preLoaderRoute: typeof AuthedDashboardTypeCategoryRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
   }
 }
 
@@ -254,10 +274,12 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface AuthedDashboardRouteRouteChildren {
   AuthedDashboardIndexRoute: typeof AuthedDashboardIndexRoute
+  AuthedDashboardTypeCategoryRoute: typeof AuthedDashboardTypeCategoryRoute
 }
 
 const AuthedDashboardRouteRouteChildren: AuthedDashboardRouteRouteChildren = {
   AuthedDashboardIndexRoute: AuthedDashboardIndexRoute,
+  AuthedDashboardTypeCategoryRoute: AuthedDashboardTypeCategoryRoute,
 }
 
 const AuthedDashboardRouteRouteWithChildren =

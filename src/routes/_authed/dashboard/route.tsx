@@ -1,17 +1,37 @@
-import { Outlet } from "@tanstack/react-router";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
+
+import { AppSidebar } from "#/components/app-sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "#/components/ui/sidebar";
+import { listMemories } from "#/packages/memory/memory.functions";
 
 export const Route = createFileRoute("/_authed/dashboard")({
-    component: RouteComponent,
+    loader: async () => ({ memories: await listMemories() }),
+    component: DashboardLayout,
 });
 
-function RouteComponent() {
+function DashboardLayout() {
     const { user } = Route.useRouteContext();
+    const { memories } = Route.useLoaderData();
+    const { type, category } = useParams({ strict: false });
 
     return (
-        <div>
-            <div>Signed in as {user.email}</div>
-            <Outlet />
-        </div>
+        <SidebarProvider>
+            <AppSidebar email={user.email} memories={memories} />
+            <SidebarInset>
+                <header className="flex h-14 items-center gap-2 border-b px-4">
+                    <SidebarTrigger />
+                    {type ? (
+                        <h1 className="font-mono font-medium">
+                            {type}/{category}/
+                        </h1>
+                    ) : (
+                        <h1 className="font-medium">Overview</h1>
+                    )}
+                </header>
+                <div className="w-full max-w-3xl p-6">
+                    <Outlet />
+                </div>
+            </SidebarInset>
+        </SidebarProvider>
     );
 }
