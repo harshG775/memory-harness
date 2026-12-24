@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, useBlocker, useRouter } from "@tanstack/react-router";
-import { Eye, PenLine } from "lucide-react";
-import { lazy, Suspense, useState, type KeyboardEvent } from "react";
+import { createClientOnlyFn } from "@tanstack/react-start";
+import { Code, FileText } from "lucide-react";
+import { lazy, Suspense, useRef, useState, type KeyboardEvent } from "react";
 
 import {
     AlertDialog,
@@ -21,8 +22,9 @@ import { isArtifactPath } from "#/packages/artifact/artifact-path";
 import { openMemory, saveMemory } from "#/packages/memory/memory.functions";
 import { isMemoryPath } from "#/packages/memory/virtual-path";
 
-// The Markdown renderer is large, so only this page downloads it.
-const MarkdownView = lazy(async () => ({ default: (await import("#/components/markdown-view")).MarkdownView }));
+// The editor is large. Only this page downloads it, and it is left out of the server.
+const loadEditor = createClientOnlyFn(() => import("#/components/markdown-editor"));
+const MarkdownEditor = lazy(async () => ({ default: (await loadEditor()).MarkdownEditor }));
 
 export const Route = createFileRoute("/_authed/dashboard/files/$")({
     // Drawn in the browser only, so a large file doesn't use up the server's CPU time.
@@ -67,10 +69,13 @@ function MarkdownFile({ file }: { file: OpenFile }) {
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState<string>();
     const [notice, setNotice] = useState<string>();
+    // Typed in the document view, and not read back from it yet.
+    const [isEdited, setIsEdited] = useState(false);
+    const writeRef = useRef<() => string | undefined>(null);
 
     const text = draft?.text ?? toLf(file.content);
-    const isDirty = draft !== undefined && draft.text !== draft.original;
-    const canSave = isDirty && draft.text !== "" && !isSaving;
+    const isDirty = isEdited || (draft !== undefined && draft.text !== draft.original);
+    const canSave = isDirty && text !== "" && !isSaving;
 
     const blocker = useBlocker({
         shouldBlockFn: () => isDirty,
@@ -78,24 +83,35 @@ function MarkdownFile({ file }: { file: OpenFile }) {
         withResolver: true,
     });
 
+    const startDraft = (): Draft => ({
+        text: toLf(file.content),
+        original: toLf(file.content),
+        version: file.version,
+        usesCrlf: file.content.includes("\r\n"),
+    });
+
+    function edit() {
+        setNotice(undefined);
+        setIsEdited(true);
+    }
+
     function change(value: string) {
         setNotice(undefined);
-        setDraft((current) => ({
-            original: toLf(file.content),
-            version: file.version,
-            usesCrlf: file.content.includes("\r\n"),
-            ...current,
-            text: value,
-        }));
+        setIsEdited(false);
+        setDraft((current) => ({ ...(current ?? startDraft()), text: value }));
     }
 
     async function save() {
-        if (!canSave) return;
+        if (isSaving) return;
+        // Text still in the editor isn't in the draft yet.
+        const typed = writeRef.current?.();
+        const next = { ...(draft ?? startDraft()), ...(typed !== undefined && { text: typed }) };
+        if (next.text === "" || next.text === next.original) return;
         setIsSaving(true);
         setError(undefined);
         try {
-            const content = draft.usesCrlf ? draft.text.replaceAll("\n", "\r\n") : draft.text;
-            const data = { content, version: draft.version };
+            const content = next.usesCrlf ? next.text.replaceAll("\n", "\r\n") : next.text;
+            const data = { content, version: next.version };
             let result;
             if (isMemoryPath(file.path)) result = await saveMemory({ data: { ...data, path: file.path } });
             else if (isArtifactPath(file.path)) result = await saveArtifact({ data: { ...data, path: file.path } });
@@ -107,6 +123,7 @@ function MarkdownFile({ file }: { file: OpenFile }) {
             } else {
                 await router.invalidate();
                 setDraft(undefined);
+                setIsEdited(false);
                 setNotice(
                     result && "isIndexed" in result && !result.isIndexed
                         ? "Saved, but search doesn't have the new text yet."
@@ -120,9 +137,10 @@ function MarkdownFile({ file }: { file: OpenFile }) {
     }
 
     async function cancel() {
-        setDraft(undefined);
         setError(undefined);
         await router.invalidate();
+        setDraft(undefined);
+        setIsEdited(false);
     }
 
     function saveOnShortcut(event: KeyboardEvent) {
@@ -132,51 +150,57 @@ function MarkdownFile({ file }: { file: OpenFile }) {
     }
 
     return (
-        <Tabs defaultValue="preview" className="gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm text-muted-foreground">
-                    Version {file.version}, updated {file.updatedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
-                    {isDirty && <span className="text-foreground">. Not saved yet.</span>}
-                </p>
+        <Tabs defaultValue="document" className="gap-4" onKeyDown={saveOnShortcut}>
+            {/* Stays in view, so Save is in reach anywhere in a long file. */}
+            <div className="sticky top-0 z-10 -mx-6 flex flex-wrap items-center justify-between gap-2 bg-background px-6 py-2">
                 <TabsList aria-label="View">
-                    <TabsTrigger value="preview">
-                        <Eye />
-                        Preview
+                    <TabsTrigger value="document">
+                        <FileText />
+                        Document
                     </TabsTrigger>
-                    <TabsTrigger value="edit">
-                        <PenLine />
-                        Edit
+                    <TabsTrigger value="markdown">
+                        <Code />
+                        Markdown
                     </TabsTrigger>
                 </TabsList>
-            </div>
-
-            <TabsContent value="preview" className="text-base">
-                <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
-                    <MarkdownView content={text} />
-                </Suspense>
-            </TabsContent>
-
-            <TabsContent value="edit" className="space-y-3">
-                <Textarea
-                    aria-label={`Contents of ${file.path}`}
-                    className="max-h-[65svh] min-h-64 font-stored md:text-sm"
-                    value={text}
-                    readOnly={isSaving}
-                    onChange={(event) => change(event.target.value)}
-                    onKeyDown={saveOnShortcut}
-                />
-                <FieldError>{error}</FieldError>
-                <div className="flex items-center justify-end gap-2">
-                    <p role="status" className="mr-auto text-sm text-muted-foreground">
-                        {notice}
-                    </p>
-                    <Button variant="outline" disabled={!draft || isSaving} onClick={cancel}>
+                <div className="ml-auto flex gap-2">
+                    <Button variant="outline" disabled={(!draft && !isEdited) || isSaving} onClick={cancel}>
                         Cancel
                     </Button>
                     <Button disabled={!canSave} onClick={save}>
                         {isSaving ? "Saving..." : "Save"}
                     </Button>
                 </div>
+            </div>
+
+            <p role="status" className="text-sm text-muted-foreground">
+                Version {file.version}, updated {file.updatedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+                {isDirty && <span className="text-foreground">. Not saved yet.</span>}
+                {!isDirty && notice && <span className="text-foreground">. {notice}</span>}
+            </p>
+            <FieldError>{error}</FieldError>
+
+            <TabsContent value="document" className="text-base">
+                <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
+                    <MarkdownEditor
+                        content={text}
+                        label={`Contents of ${file.path}`}
+                        readOnly={isSaving}
+                        onEdit={edit}
+                        onChange={change}
+                        writeRef={writeRef}
+                    />
+                </Suspense>
+            </TabsContent>
+
+            <TabsContent value="markdown">
+                <Textarea
+                    aria-label={`Markdown of ${file.path}`}
+                    className="max-h-[65svh] min-h-64 font-stored md:text-sm"
+                    value={text}
+                    readOnly={isSaving}
+                    onChange={(event) => change(event.target.value)}
+                />
             </TabsContent>
 
             <AlertDialog open={blocker.status === "blocked"} onOpenChange={(isOpen) => !isOpen && blocker.reset?.()}>
