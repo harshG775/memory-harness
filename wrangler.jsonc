@@ -1,7 +1,22 @@
 {
     "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "tanstack-start-app",
+    "name": "memory-harness",
     "compatibility_date": "2025-09-02",
     "compatibility_flags": ["nodejs_compat"],
     "main": "@tanstack/react-start/server-entry",
+    "vars": {},
+    "observability": {
+        "logs": {
+            "enabled": true,
+        },
+    },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "",
+            "database_id": "",
+            "migrations_dir": "drizzle",
+            "migrations_pattern": "drizzle/*/migration.sql",
+        },
+    ],
 }

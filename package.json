@@ -1,5 +1,5 @@
 {
-    "name": "mh",
+    "name": "memory-harness",
     "private": true,
     "type": "module",
     "imports": {
@@ -29,6 +29,7 @@
         "@tanstack/router-core": "1.173.1",
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
+        "drizzle-orm": "1.0.0-rc.6",
         "lucide-react": "^1.96.0",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
@@ -47,6 +48,7 @@
         "@types/react-dom": "^19.2.0",
         "@vitejs/plugin-react": "^6.0.1",
         "babel-plugin-react-compiler": "^1.0.0",
+        "drizzle-kit": "1.0.0-rc.6",
         "typescript": "^6.0.2",
         "vite": "catalog:",
         "vite-plus": "catalog:",
