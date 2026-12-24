@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { Activity as ActivityIcon, Eye, List, PenLine, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -6,11 +6,15 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#/
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "#/components/ui/item";
 import type { Activity } from "#/packages/activity/activity-store";
 import { listRecentActivity } from "#/packages/activity/activity.functions";
+import { isArtifactPath } from "#/packages/artifact/artifact-path";
+import { isMemoryPath } from "#/packages/memory/virtual-path";
 
 export const Route = createFileRoute("/_authed/dashboard/activity")({
     loader: () => listRecentActivity(),
     component: ActivityPage,
 });
+
+const dashboard = getRouteApi("/_authed/dashboard");
 
 // Tool names end in what they do, such as `memory_write`.
 const ACTION_ICONS = {
@@ -73,11 +77,24 @@ function useLiveActivity(loaded: Activity[]) {
     }, []);
 
     const byId = new Map([...loaded, ...arrived].map((call) => [call.id, call]));
-    return { calls: [...byId.values()].sort((a, b) => b.id - a.id).slice(0, 100), status };
+    return { calls: [...byId.values()].sort((a, b) => b.id - a.id).slice(0, 100), arrived, status };
+}
+
+// The files that can be opened. Calls that arrived after the dashboard loaded its lists change them.
+function liveFiles(saved: { path: string; deletedAt: Date | null }[], arrived: Activity[]) {
+    const live = new Set(saved.filter(({ deletedAt }) => !deletedAt).map(({ path }) => path));
+    for (const { tool, target, isError } of [...arrived].reverse()) {
+        if (isError || !target || !(isMemoryPath(target) || isArtifactPath(target))) continue;
+        if (tool.endsWith("_delete")) live.delete(target);
+        else live.add(target);
+    }
+    return live;
 }
 
 function ActivityPage() {
-    const { calls, status } = useLiveActivity(Route.useLoaderData());
+    const { calls, arrived, status } = useLiveActivity(Route.useLoaderData());
+    const { memories, artifacts } = dashboard.useLoaderData();
+    const openable = liveFiles([...memories, ...artifacts], arrived);
 
     return (
         <div className="space-y-4">
@@ -121,7 +138,18 @@ function ActivityPage() {
                                                 <span className="ml-2 font-sans text-destructive">Failed</span>
                                             )}
                                         </ItemTitle>
-                                        {call.target && <p className="font-mono break-all">{call.target}</p>}
+                                        {call.target &&
+                                            (openable.has(call.target) ? (
+                                                <Link
+                                                    to="/dashboard/files/$"
+                                                    params={{ _splat: call.target }}
+                                                    className="font-mono break-all underline underline-offset-4"
+                                                >
+                                                    {call.target}
+                                                </Link>
+                                            ) : (
+                                                <p className="font-mono break-all">{call.target}</p>
+                                            ))}
                                         <ItemDescription className="line-clamp-none">
                                             {call.app}, {call.createdAt.toISOString().slice(0, 19).replace("T", " ")}{" "}
                                             UTC, took {call.durationMs} ms

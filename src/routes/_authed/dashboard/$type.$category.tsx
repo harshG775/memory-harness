@@ -39,6 +39,7 @@ function Folder() {
                         const name = file.path.slice(prefix.length);
                         return {
                             id: file.id,
+                            path: file.path,
                             name,
                             date: file.updatedAt.toISOString().slice(0, 10),
                             sizeBytes: file.sizeBytes,

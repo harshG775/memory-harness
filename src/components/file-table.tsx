@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
 
 import { useConfirmAction, type ConfirmAction } from "#/components/confirm-action";
@@ -10,7 +11,7 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { FieldError } from "#/components/ui/field";
 
-type Row = { id: string; name: string; date: string; sizeBytes: number; actions: ConfirmAction[] };
+type Row = { id: string; path: string; name: string; date: string; sizeBytes: number; actions: ConfirmAction[] };
 
 export function FileTable({ dateLabel, rows }: { dateLabel: string; rows: Row[] }) {
     const { ask, error, dialog } = useConfirmAction();
@@ -32,7 +33,15 @@ export function FileTable({ dateLabel, rows }: { dateLabel: string; rows: Row[] 
                 <tbody className="divide-y">
                     {rows.map((row) => (
                         <tr key={row.id}>
-                            <td className="py-2 pr-4 font-mono break-all">{row.name}</td>
+                            <td className="py-2 pr-4 font-mono break-all">
+                                <Link
+                                    to="/dashboard/files/$"
+                                    params={{ _splat: row.path }}
+                                    className="underline-offset-4 hover:underline"
+                                >
+                                    {row.name}
+                                </Link>
+                            </td>
                             <td className="py-2 pr-4 whitespace-nowrap">{row.date}</td>
                             <td className="py-2 text-right whitespace-nowrap tabular-nums">{row.sizeBytes} B</td>
                             <td className="w-0 py-2 pl-4 text-right">

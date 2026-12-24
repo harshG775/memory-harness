@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireUserId } from "#/packages/auth/require-user-id";
 import { db } from "#/packages/db";
 
-import { deleteMemory, purgeMemory, restoreMemory } from "./memory-store";
+import { deleteMemory, purgeMemory, readMemory, restoreMemory, writeMemory } from "./memory-store";
 import { memoryPathSchema } from "./virtual-path";
 
 // Includes the recycle bin: rows with `deletedAt` set.
@@ -15,6 +15,21 @@ export const listMemories = createServerFn({ method: "GET" }).handler(async () =
         orderBy: { path: "asc" },
     });
 });
+
+export const openMemory = createServerFn({ method: "GET" })
+    .validator(z.object({ path: memoryPathSchema }))
+    .handler(async ({ data }) => (await readMemory(await requireUserId(), data.path)) ?? null);
+
+// Changes a memory that exists. The dashboard doesn't create them.
+export const saveMemory = createServerFn({ method: "POST" })
+    .validator(z.object({ path: memoryPathSchema, content: z.string().min(1), version: z.number().int().positive() }))
+    .handler(async ({ data: { path, content, version } }) => {
+        const userId = await requireUserId();
+        // Said plainly, because the store's own message is written for AI clients.
+        if ((await readMemory(userId, path))?.version !== version) return { isStale: true as const };
+        const saved = await writeMemory(userId, { path, content, ifVersion: version });
+        return { isStale: false as const, isIndexed: saved.isIndexed };
+    });
 
 export const trashMemory = createServerFn({ method: "POST" })
     .validator(z.object({ path: memoryPathSchema, version: z.number() }))

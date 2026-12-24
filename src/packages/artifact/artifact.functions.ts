@@ -3,13 +3,35 @@ import { z } from "zod";
 
 import { requireUserId } from "#/packages/auth/require-user-id";
 
-import { artifactPathSchema } from "./artifact-path";
-import { deleteArtifact, listArtifacts, purgeArtifact, restoreArtifact } from "./artifact-store";
+import { artifactPathSchema, mimeTypeOf } from "./artifact-path";
+import {
+    deleteArtifact,
+    listArtifacts,
+    purgeArtifact,
+    readArtifact,
+    restoreArtifact,
+    writeArtifact,
+} from "./artifact-store";
 
 // Includes the recycle bin: rows with `deletedAt` set.
 export const listSavedArtifacts = createServerFn({ method: "GET" }).handler(async () =>
     listArtifacts(await requireUserId()),
 );
+
+export const openArtifact = createServerFn({ method: "GET" })
+    .validator(z.object({ path: artifactPathSchema }))
+    .handler(async ({ data }) => (await readArtifact(await requireUserId(), data.path)) ?? null);
+
+// Changes a Markdown file that exists. Other types stay read only, and the dashboard doesn't create files.
+export const saveArtifact = createServerFn({ method: "POST" })
+    .validator(z.object({ path: artifactPathSchema, content: z.string().min(1), version: z.number().int().positive() }))
+    .handler(async ({ data: { path, content, version } }) => {
+        const userId = await requireUserId();
+        if (mimeTypeOf(path) !== "text/markdown") throw new Error("Only Markdown files can be edited here.");
+        if ((await readArtifact(userId, path))?.version !== version) return { isStale: true as const };
+        await writeArtifact(userId, { path, content, ifVersion: version });
+        return { isStale: false as const };
+    });
 
 export const trashArtifact = createServerFn({ method: "POST" })
     .validator(z.object({ path: artifactPathSchema, version: z.number() }))

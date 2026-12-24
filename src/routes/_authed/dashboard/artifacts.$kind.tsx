@@ -41,6 +41,7 @@ function Artifacts() {
                         const name = file.path.slice("artifacts/".length);
                         return {
                             id: file.id,
+                            path: file.path,
                             name,
                             date: file.updatedAt.toISOString().slice(0, 10),
                             sizeBytes: file.sizeBytes,

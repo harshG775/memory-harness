@@ -26,6 +26,7 @@ import { Route as AuthedDashboardBinRouteImport } from './routes/_authed/dashboa
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedDashboardTypeCategoryRouteImport } from './routes/_authed/dashboard/$type.$category'
 import { Route as AuthedDashboardArtifactsKindRouteImport } from './routes/_authed/dashboard/artifacts.$kind'
+import { Route as AuthedDashboardFilesSplatRouteImport } from './routes/_authed/dashboard/files.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +113,12 @@ const AuthedDashboardArtifactsKindRoute =
     path: '/artifacts/$kind',
     getParentRoute: () => AuthedDashboardRouteRoute,
   } as any)
+const AuthedDashboardFilesSplatRoute =
+  AuthedDashboardFilesSplatRouteImport.update({
+    id: '/files/$',
+    path: '/files/$',
+    getParentRoute: () => AuthedDashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthedDashboardIndexRoute
   '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
+  '/dashboard/files/$': typeof AuthedDashboardFilesSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -145,6 +153,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthedDashboardIndexRoute
   '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
+  '/dashboard/files/$': typeof AuthedDashboardFilesSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -165,6 +174,7 @@ export interface FileRoutesById {
   '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
   '/_authed/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/_authed/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
+  '/_authed/dashboard/files/$': typeof AuthedDashboardFilesSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/$type/$category'
     | '/dashboard/artifacts/$kind'
+    | '/dashboard/files/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/$type/$category'
     | '/dashboard/artifacts/$kind'
+    | '/dashboard/files/$'
   id:
     | '__root__'
     | '/'
@@ -219,6 +231,7 @@ export interface FileRouteTypes {
     | '/_authed/dashboard/'
     | '/_authed/dashboard/$type/$category'
     | '/_authed/dashboard/artifacts/$kind'
+    | '/_authed/dashboard/files/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardArtifactsKindRouteImport
       parentRoute: typeof AuthedDashboardRouteRoute
     }
+    '/_authed/dashboard/files/$': {
+      id: '/_authed/dashboard/files/$'
+      path: '/files/$'
+      fullPath: '/dashboard/files/$'
+      preLoaderRoute: typeof AuthedDashboardFilesSplatRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
   }
 }
 
@@ -376,6 +396,7 @@ interface AuthedDashboardRouteRouteChildren {
   AuthedDashboardIndexRoute: typeof AuthedDashboardIndexRoute
   AuthedDashboardTypeCategoryRoute: typeof AuthedDashboardTypeCategoryRoute
   AuthedDashboardArtifactsKindRoute: typeof AuthedDashboardArtifactsKindRoute
+  AuthedDashboardFilesSplatRoute: typeof AuthedDashboardFilesSplatRoute
 }
 
 const AuthedDashboardRouteRouteChildren: AuthedDashboardRouteRouteChildren = {
@@ -385,6 +406,7 @@ const AuthedDashboardRouteRouteChildren: AuthedDashboardRouteRouteChildren = {
   AuthedDashboardIndexRoute: AuthedDashboardIndexRoute,
   AuthedDashboardTypeCategoryRoute: AuthedDashboardTypeCategoryRoute,
   AuthedDashboardArtifactsKindRoute: AuthedDashboardArtifactsKindRoute,
+  AuthedDashboardFilesSplatRoute: AuthedDashboardFilesSplatRoute,
 }
 
 const AuthedDashboardRouteRouteWithChildren =

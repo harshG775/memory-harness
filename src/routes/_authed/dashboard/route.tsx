@@ -29,7 +29,7 @@ function HeaderTrigger() {
 function DashboardLayout() {
     const { user } = Route.useRouteContext();
     const { memories, artifacts } = Route.useLoaderData();
-    const { type, category, kind } = useParams({ strict: false });
+    const { type, category, kind, _splat: file } = useParams({ strict: false });
     const pathname = useLocation({ select: (location) => location.pathname });
 
     return (
@@ -38,8 +38,10 @@ function DashboardLayout() {
             <SidebarInset>
                 <header className="flex h-14 items-center gap-2 border-b px-4">
                     <HeaderTrigger />
-                    {type || kind ? (
-                        <h1 className="font-mono font-medium">{kind ? "artifacts/" : `${type}/${category}/`}</h1>
+                    {type || kind || file ? (
+                        <h1 className="min-w-0 font-mono font-medium break-all">
+                            {file ?? (kind ? "artifacts/" : `${type}/${category}/`)}
+                        </h1>
                     ) : (
                         <h1 className="font-medium">{PAGE_TITLES[pathname] ?? "Overview"}</h1>
                     )}

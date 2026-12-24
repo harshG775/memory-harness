@@ -18,7 +18,7 @@ type SavedFile = {
 
 const ARTIFACT_TONE = { "--tone": "var(--muted-foreground)" } as CSSProperties;
 
-// Memories and artifacts as one list, each with the icon, colour and page it has in the sidebar.
+// Memories and artifacts as one list, each with its sidebar icon and colour, and the page that opens it.
 export function savedFiles(memories: SavedFile[], artifacts: (SavedFile & { mimeType: ArtifactMimeType })[]) {
     return [
         ...memories.map((file) => {
@@ -28,7 +28,7 @@ export function savedFiles(memories: SavedFile[], artifacts: (SavedFile & { mime
                 ...file,
                 icon: FOLDERS[category].icon,
                 tone: toneOf(type),
-                page: linkOptions({ to: "/dashboard/$type/$category", params: { type, category } }),
+                page: linkOptions({ to: "/dashboard/files/$", params: { _splat: file.path } }),
                 restore: restoreFromBin,
                 purge: deleteFromBin,
             };
@@ -39,7 +39,7 @@ export function savedFiles(memories: SavedFile[], artifacts: (SavedFile & { mime
                 ...file,
                 icon: ARTIFACT_KINDS[kind].icon,
                 tone: ARTIFACT_TONE,
-                page: linkOptions({ to: "/dashboard/artifacts/$kind", params: { kind } }),
+                page: linkOptions({ to: "/dashboard/files/$", params: { _splat: file.path } }),
                 restore: restoreArtifactFromBin,
                 purge: deleteArtifactFromBin,
             };
