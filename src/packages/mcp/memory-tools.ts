@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { readMemory, searchMemories, writeMemory } from "#/packages/memory/memory-store";
+import { deleteMemory, readMemory, searchMemories, writeMemory } from "#/packages/memory/memory-store";
 import { memoryPathSchema } from "#/packages/memory/virtual-path";
 
 const reply = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });
@@ -35,6 +35,22 @@ export function registerMemoryTools(server: McpServer, userId: string) {
             const found = await readMemory(userId, path);
             if (!found) throw new Error(`No memory at ${path}`);
             return reply(found);
+        },
+    );
+
+    server.registerTool(
+        "memory_delete",
+        {
+            title: "Delete memory",
+            description: "Move one memory to the recycle bin. The user can restore it from the dashboard.",
+            inputSchema: z.object({
+                path: memoryPathSchema,
+                if_version: z.coerce.number().int().positive().describe("The version from memory_read"),
+            }),
+        },
+        async ({ path, if_version }) => {
+            await deleteMemory(userId, { path, ifVersion: if_version });
+            return reply({ deleted: path });
         },
     );
 

@@ -9,6 +9,7 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarMenuSub,
@@ -20,10 +21,14 @@ import {
 import { signOut } from "#/packages/auth/auth.functions";
 import { MEMORY_TREE } from "#/packages/memory/virtual-path";
 
-export function AppSidebar({ email, memories }: { email: string; memories: { path: string }[] }) {
+type Props = { email: string; memories: { path: string; deletedAt: Date | null }[] };
+
+export function AppSidebar({ email, memories }: Props) {
     const pathname = useLocation({ select: (location) => location.pathname });
     const { setOpenMobile } = useSidebar();
     const closeOnMobile = () => setOpenMobile(false);
+    const live = memories.filter(({ deletedAt }) => !deletedAt);
+    const binCount = memories.length - live.length;
 
     async function handleSignOut() {
         await signOut();
@@ -48,6 +53,15 @@ export function AppSidebar({ email, memories }: { email: string; memories: { pat
                                 Overview
                             </SidebarMenuButton>
                         </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                isActive={pathname === "/dashboard/bin"}
+                                render={<Link to="/dashboard/bin" onClick={closeOnMobile} />}
+                            >
+                                Recycle bin
+                            </SidebarMenuButton>
+                            {binCount > 0 && <SidebarMenuBadge>{binCount}</SidebarMenuBadge>}
+                        </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarGroup>
                 <SidebarGroup>
@@ -59,9 +73,7 @@ export function AppSidebar({ email, memories }: { email: string; memories: { pat
                                 <SidebarMenuSub>
                                     {categories.map((category) => {
                                         const folder = `${type}/${category}`;
-                                        const count = memories.filter(({ path }) =>
-                                            path.startsWith(`${folder}/`),
-                                        ).length;
+                                        const count = live.filter(({ path }) => path.startsWith(`${folder}/`)).length;
                                         return (
                                             <SidebarMenuSubItem key={category}>
                                                 <SidebarMenuSubButton

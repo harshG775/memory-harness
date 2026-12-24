@@ -19,3 +19,7 @@ export async function queryVectors(userId: string, query: string, limit: number)
     const { matches } = await env.VECTORIZE.query(await embed(query), { namespace: userId, topK: limit });
     return matches;
 }
+
+export async function deleteVector(id: string) {
+    await env.VECTORIZE.deleteByIds([id]);
+}

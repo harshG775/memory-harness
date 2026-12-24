@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { MemoryPath } from "../../memory/virtual-path";
 import { user } from "./auth.schema";
@@ -31,5 +32,10 @@ export const memory = sqliteTable(
         // The vector itself lives in the Vectorize index under this row's id. null = not embedded yet.
         embeddingModel: text("embedding_model"),
     },
-    (table) => [uniqueIndex("memory_userId_path_uidx").on(table.userId, table.path)],
+    (table) => [
+        // Only live rows claim a path, so a new memory never overwrites one in the recycle bin.
+        uniqueIndex("memory_userId_path_uidx")
+            .on(table.userId, table.path)
+            .where(sql`deleted_at IS NULL`),
+    ],
 );

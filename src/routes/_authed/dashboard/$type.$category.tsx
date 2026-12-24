@@ -1,5 +1,8 @@
 import { createFileRoute, getRouteApi, Link, notFound } from "@tanstack/react-router";
 
+import { MemoryTable, useMemoryAction } from "#/components/memory-table";
+import { Button } from "#/components/ui/button";
+import { trashMemory } from "#/packages/memory/memory.functions";
 import { MEMORY_FOLDERS, type MemoryFolder } from "#/packages/memory/virtual-path";
 
 export const Route = createFileRoute("/_authed/dashboard/$type/$category")({
@@ -13,8 +16,11 @@ const dashboard = getRouteApi("/_authed/dashboard");
 
 function Folder() {
     const { type, category } = Route.useParams();
+    const { run, error, isPending } = useMemoryAction();
     const prefix = `${type}/${category}/`;
-    const files = dashboard.useLoaderData().memories.filter(({ path }) => path.startsWith(prefix));
+    const files = dashboard
+        .useLoaderData()
+        .memories.filter(({ path, deletedAt }) => !deletedAt && path.startsWith(prefix));
 
     if (files.length === 0) {
         return (
@@ -31,23 +37,25 @@ function Folder() {
     }
 
     return (
-        <table className="w-full text-sm">
-            <thead className="border-b text-left text-muted-foreground">
-                <tr>
-                    <th className="py-2 font-medium">File</th>
-                    <th className="py-2 font-medium">Updated</th>
-                    <th className="py-2 text-right font-medium">Size</th>
-                </tr>
-            </thead>
-            <tbody className="divide-y">
-                {files.map((file) => (
-                    <tr key={file.path}>
-                        <td className="py-2 pr-4 font-mono break-all">{file.path.slice(prefix.length)}</td>
-                        <td className="py-2 pr-4 whitespace-nowrap">{file.updatedAt.toISOString().slice(0, 10)}</td>
-                        <td className="py-2 text-right whitespace-nowrap tabular-nums">{file.sizeBytes} B</td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+        <MemoryTable
+            dateLabel="Updated"
+            error={error}
+            rows={files.map((file) => ({
+                id: file.id,
+                name: file.path.slice(prefix.length),
+                date: file.updatedAt,
+                sizeBytes: file.sizeBytes,
+                actions: (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={isPending}
+                        onClick={() => run(() => trashMemory({ data: { path: file.path, version: file.version } }))}
+                    >
+                        Move to bin
+                    </Button>
+                ),
+            }))}
+        />
     );
 }
