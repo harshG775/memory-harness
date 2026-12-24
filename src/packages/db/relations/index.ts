@@ -2,7 +2,6 @@ import { defineRelations } from "drizzle-orm";
 
 import * as schema from "../schema";
 
-// One entry per foreign key in ../schema, readable from both sides.
 export const relations = defineRelations(schema, (r) => ({
     user: {
         sessions: r.many.session({ from: r.user.id, to: r.session.userId }),

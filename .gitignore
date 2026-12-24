@@ -11,7 +11,6 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
-mcp-todos.json
 !.vscode/
 !.vscode/settings.json
 !.vscode/extensions.json

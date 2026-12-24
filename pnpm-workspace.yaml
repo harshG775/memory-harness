@@ -42,13 +42,13 @@ minimumReleaseAgeExclude:
     - "@voidzero-dev/vite-plus-win32-x64-msvc@1.12.0"
     - vite-plus@1.12.0
 permissions:
-  "@tanstack/devtools-vite":
-    skills: true
-  "@tanstack/react-router":
-    skills: [migrate-from-react-router, react-router, router-query]
-  "@tanstack/react-start":
-    skills: [migrate-from-nextjs, react-start]
-  "@tanstack/router-core":
-    skills: true
-  drizzle-kit:
-    skills: true
+    "@tanstack/devtools-vite":
+        skills: true
+    "@tanstack/react-router":
+        skills: [migrate-from-react-router, react-router, router-query]
+    "@tanstack/react-start":
+        skills: [migrate-from-nextjs, react-start]
+    "@tanstack/router-core":
+        skills: true
+    drizzle-kit:
+        skills: true
