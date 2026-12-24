@@ -13,6 +13,9 @@ export const Route = createFileRoute("/_authed/dashboard")({
     component: DashboardLayout,
 });
 
+// Headings for the pages that aren't a folder.
+const PAGE_TITLES: Record<string, string> = { "/dashboard/bin": "Recycle bin", "/dashboard/apps": "Connected apps" };
+
 // While the sidebar is open on desktop, its own toggle is the one to use.
 function HeaderTrigger() {
     const { state } = useSidebar();
@@ -23,7 +26,7 @@ function DashboardLayout() {
     const { user } = Route.useRouteContext();
     const { memories, artifacts } = Route.useLoaderData();
     const { type, category, kind } = useParams({ strict: false });
-    const isBin = useLocation({ select: (location) => location.pathname === "/dashboard/bin" });
+    const pathname = useLocation({ select: (location) => location.pathname });
 
     return (
         <SidebarProvider>
@@ -34,7 +37,7 @@ function DashboardLayout() {
                     {type || kind ? (
                         <h1 className="font-mono font-medium">{kind ? "artifacts/" : `${type}/${category}/`}</h1>
                     ) : (
-                        <h1 className="font-medium">{isBin ? "Recycle bin" : "Overview"}</h1>
+                        <h1 className="font-medium">{PAGE_TITLES[pathname] ?? "Overview"}</h1>
                     )}
                 </header>
                 <div className="w-full max-w-3xl p-6">

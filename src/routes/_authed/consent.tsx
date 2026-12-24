@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArchiveRestore, PenLine, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { AppAccess } from "#/components/app-access";
 import { AuthShell } from "#/components/auth-shell";
 import { Button, buttonVariants } from "#/components/ui/button";
 import { FieldError } from "#/components/ui/field";
@@ -39,13 +39,6 @@ const SCOPE_LABELS: Record<string, string> = {
     email: "View your email address",
     offline_access: "Stay connected when you're not using the app",
 };
-
-// Every connected client gets all the memory tools in packages/mcp. Keep this list in step with them.
-const MEMORY_ACCESS = [
-    { icon: Search, text: "Read all your memories and saved files, including the recycle bin" },
-    { icon: PenLine, text: "Save new memories and files, and change existing ones" },
-    { icon: ArchiveRestore, text: "Move memories and files to the recycle bin and restore them" },
-];
 
 function RouteComponent() {
     const { client_id, scope, redirect_uri } = Route.useSearch();
@@ -100,15 +93,7 @@ function RouteComponent() {
         <AuthShell title={`${clientName} wants to use your memory`} description={`Signed in as ${user.email}`}>
             <section className="space-y-4 rounded-xl border p-4">
                 <h2 className="font-medium">It will be able to</h2>
-                <ul className="space-y-3">
-                    {MEMORY_ACCESS.map(({ icon: Icon, text }) => (
-                        <li key={text} className="flex gap-3">
-                            <Icon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                            <span>{text}</span>
-                        </li>
-                    ))}
-                </ul>
-                <p className="border-t pt-4 text-muted-foreground">It can't delete anything forever.</p>
+                <AppAccess />
             </section>
 
             {scopes.length > 0 && (

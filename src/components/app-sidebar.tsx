@@ -33,7 +33,7 @@ type Props = {
     artifacts: { mimeType: ArtifactMimeType; deletedAt: Date | null }[];
 };
 
-const ITEM = "h-9 gap-3 text-[0.9375rem] hover:bg-sidebar-accent/50";
+const ITEM = "h-8 gap-3 text-[0.9375rem] hover:bg-sidebar-accent/50";
 const SECTION = "font-said text-base font-bold text-sidebar-foreground";
 
 export function AppSidebar({ user, memories, artifacts }: Props) {
@@ -72,17 +72,6 @@ export function AppSidebar({ user, memories, artifacts }: Props) {
                                 <House />
                                 <span>Overview</span>
                             </SidebarMenuButton>
-                        </SidebarMenuItem>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                className={ITEM}
-                                isActive={pathname === "/dashboard/bin"}
-                                render={<Link to="/dashboard/bin" onClick={closeOnMobile} />}
-                            >
-                                <Trash2 />
-                                <span>Recycle bin</span>
-                            </SidebarMenuButton>
-                            {binCount > 0 && <SidebarMenuBadge className="top-2!">{binCount}</SidebarMenuBadge>}
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarGroup>
@@ -172,7 +161,7 @@ export function AppSidebar({ user, memories, artifacts }: Props) {
                                         <Icon className="text-muted-foreground" />
                                         <span>{title}</span>
                                     </SidebarMenuButton>
-                                    <SidebarMenuBadge className="top-2!">
+                                    <SidebarMenuBadge className="top-1.5!">
                                         {liveKinds.filter((other) => other === kind).length}
                                     </SidebarMenuBadge>
                                 </SidebarMenuItem>
@@ -181,7 +170,21 @@ export function AppSidebar({ user, memories, artifacts }: Props) {
                     </SidebarMenu>
                 </SidebarGroup>
             </SidebarContent>
+            {/* The bin stays in view at the bottom, however long the folders get. */}
             <SidebarFooter className="border-t">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            className={ITEM}
+                            isActive={pathname === "/dashboard/bin"}
+                            render={<Link to="/dashboard/bin" onClick={closeOnMobile} />}
+                        >
+                            <Trash2 />
+                            <span>Recycle bin</span>
+                        </SidebarMenuButton>
+                        {binCount > 0 && <SidebarMenuBadge className="top-1.5!">{binCount}</SidebarMenuBadge>}
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 <UserMenu name={user.name} email={user.email} />
             </SidebarFooter>
             <SidebarRail />

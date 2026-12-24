@@ -19,6 +19,7 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthedConsentRouteImport } from './routes/_authed/consent'
 import { Route as AuthedDashboardRouteRouteImport } from './routes/_authed/dashboard/route'
 import { Route as AuthedDashboardIndexRouteImport } from './routes/_authed/dashboard/index'
+import { Route as AuthedDashboardAppsRouteImport } from './routes/_authed/dashboard/apps'
 import { Route as AuthedDashboardBinRouteImport } from './routes/_authed/dashboard/bin'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthedDashboardTypeCategoryRouteImport } from './routes/_authed/dashboard/$type.$category'
@@ -72,6 +73,11 @@ const AuthedDashboardIndexRoute = AuthedDashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
+const AuthedDashboardAppsRoute = AuthedDashboardAppsRouteImport.update({
+  id: '/apps',
+  path: '/apps',
+  getParentRoute: () => AuthedDashboardRouteRoute,
+} as any)
 const AuthedDashboardBinRoute = AuthedDashboardBinRouteImport.update({
   id: '/bin',
   path: '/bin',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/consent': typeof AuthedConsentRoute
+  '/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/dashboard/bin': typeof AuthedDashboardBinRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard/': typeof AuthedDashboardIndexRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
   '/consent': typeof AuthedConsentRoute
+  '/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/dashboard/bin': typeof AuthedDashboardBinRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/dashboard': typeof AuthedDashboardIndexRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/_authed/consent': typeof AuthedConsentRoute
+  '/_authed/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/_authed/dashboard/bin': typeof AuthedDashboardBinRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/consent'
+    | '/dashboard/apps'
     | '/dashboard/bin'
     | '/api/auth/$'
     | '/dashboard/'
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/consent'
+    | '/dashboard/apps'
     | '/dashboard/bin'
     | '/api/auth/$'
     | '/dashboard'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-in'
     | '/_auth/sign-up'
     | '/_authed/consent'
+    | '/_authed/dashboard/apps'
     | '/_authed/dashboard/bin'
     | '/api/auth/$'
     | '/_authed/dashboard/'
@@ -266,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardIndexRouteImport
       parentRoute: typeof AuthedDashboardRouteRoute
     }
+    '/_authed/dashboard/apps': {
+      id: '/_authed/dashboard/apps'
+      path: '/apps'
+      fullPath: '/dashboard/apps'
+      preLoaderRoute: typeof AuthedDashboardAppsRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
     '/_authed/dashboard/bin': {
       id: '/_authed/dashboard/bin'
       path: '/bin'
@@ -312,6 +331,7 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface AuthedDashboardRouteRouteChildren {
+  AuthedDashboardAppsRoute: typeof AuthedDashboardAppsRoute
   AuthedDashboardBinRoute: typeof AuthedDashboardBinRoute
   AuthedDashboardIndexRoute: typeof AuthedDashboardIndexRoute
   AuthedDashboardTypeCategoryRoute: typeof AuthedDashboardTypeCategoryRoute
@@ -319,6 +339,7 @@ interface AuthedDashboardRouteRouteChildren {
 }
 
 const AuthedDashboardRouteRouteChildren: AuthedDashboardRouteRouteChildren = {
+  AuthedDashboardAppsRoute: AuthedDashboardAppsRoute,
   AuthedDashboardBinRoute: AuthedDashboardBinRoute,
   AuthedDashboardIndexRoute: AuthedDashboardIndexRoute,
   AuthedDashboardTypeCategoryRoute: AuthedDashboardTypeCategoryRoute,
