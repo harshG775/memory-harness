@@ -23,6 +23,9 @@ export const relations = defineRelations(schema, (r) => ({
     memory: {
         user: r.one.user({ from: r.memory.userId, to: r.user.id, optional: false }),
     },
+    activity: {
+        client: r.one.oauthClient({ from: r.activity.clientId, to: r.oauthClient.clientId }),
+    },
     oauthClient: {
         user: r.one.user({ from: r.oauthClient.userId, to: r.user.id }),
         clientResources: r.many.oauthClientResource({

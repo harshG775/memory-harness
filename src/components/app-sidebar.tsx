@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ChevronRight, House, Trash2 } from "lucide-react";
+import { Activity, ChevronRight, House, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ARTIFACT_KINDS, kindOf, type ArtifactKind } from "#/components/artifact-kinds";
@@ -71,6 +71,16 @@ export function AppSidebar({ user, memories, artifacts }: Props) {
                             >
                                 <House />
                                 <span>Overview</span>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                className={ITEM}
+                                isActive={pathname === "/dashboard/activity"}
+                                render={<Link to="/dashboard/activity" onClick={closeOnMobile} />}
+                            >
+                                <Activity />
+                                <span>Activity</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>

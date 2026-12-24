@@ -14,7 +14,11 @@ export const Route = createFileRoute("/_authed/dashboard")({
 });
 
 // Headings for the pages that aren't a folder.
-const PAGE_TITLES: Record<string, string> = { "/dashboard/bin": "Recycle bin", "/dashboard/apps": "Connected apps" };
+const PAGE_TITLES: Record<string, string> = {
+    "/dashboard/activity": "Activity",
+    "/dashboard/apps": "Connected apps",
+    "/dashboard/bin": "Recycle bin",
+};
 
 // While the sidebar is open on desktop, its own toggle is the one to use.
 function HeaderTrigger() {

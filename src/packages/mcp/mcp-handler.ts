@@ -5,6 +5,7 @@ import { createAuth, MCP_RESOURCE } from "#/packages/auth/auth";
 import { isConnected } from "#/packages/auth/connected-apps";
 
 import { createServer } from "./server";
+import { asCaller } from "./telemetry";
 
 // The same challenge `requireMcpAuth` sends, so a removed app is asked to sign in and get consent again.
 function appRemoved() {
@@ -26,8 +27,9 @@ export function handleMcp(request: Request) {
             // Every memory query is scoped by this id, so a token without a user gets nothing.
             if (!userId) return new Response("Token has no user", { status: 403 });
             // `azp` is the app the token was issued to. `requireMcpAuth` rejects tokens without it.
-            if (!(await isConnected(userId, claims.azp as string))) return appRemoved();
-            return createMcpHandler(() => createServer(userId)).fetch(req);
+            const clientId = claims.azp as string;
+            if (!(await isConnected(userId, clientId))) return appRemoved();
+            return asCaller({ userId, clientId }, () => createMcpHandler(() => createServer(userId)).fetch(req));
         },
         { resource: MCP_RESOURCE },
     )(request);
