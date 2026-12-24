@@ -2,6 +2,7 @@ import { HeadContent, Scripts, ScriptOnce, createRootRouteWithContext } from "@t
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 
+import { RouteProgressBar } from "../components/route-progress-bar";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
 import ThemerProvider from "../integrations/themer/provider";
@@ -28,13 +29,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
                 content: "width=device-width, initial-scale=1",
             },
             {
-                title: "TanStack Start Starter",
+                title: "memory-harness",
+            },
+            {
+                name: "description",
+                content: "One long-term memory for all your AI clients, over MCP.",
             },
         ],
         links: [
             {
                 rel: "icon",
-                href: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E",
+                // One bar per memory type.
+                href: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%221%22 y=%222%22 width=%2214%22 height=%223%22 rx=%221%22 fill=%22%233b63c4%22/%3E%3Crect x=%221%22 y=%226.5%22 width=%2214%22 height=%223%22 rx=%221%22 fill=%22%23a8660f%22/%3E%3Crect x=%221%22 y=%2211%22 width=%2214%22 height=%223%22 rx=%221%22 fill=%22%2318774c%22/%3E%3C/svg%3E",
             },
             {
                 rel: "stylesheet",
@@ -54,6 +60,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             </head>
             <body>
                 <ThemerProvider>
+                    <RouteProgressBar />
                     {children}
                     <TanStackDevtools
                         config={{

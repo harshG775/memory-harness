@@ -34,11 +34,12 @@ export function CodeForm({ email, error, isPending, onSubmit, onResend }: CodeFo
                         pattern={REGEXP_ONLY_DIGITS}
                         value={code}
                         onChange={setCode}
+                        containerClassName="w-full"
                         autoFocus
                     >
-                        <InputOTPGroup>
+                        <InputOTPGroup className="w-full">
                             {Array.from({ length: CODE_LENGTH }, (_, index) => (
-                                <InputOTPSlot key={index} index={index} />
+                                <InputOTPSlot key={index} index={index} className="font-stored h-12 flex-1 text-lg" />
                             ))}
                         </InputOTPGroup>
                     </InputOTP>
@@ -47,7 +48,7 @@ export function CodeForm({ email, error, isPending, onSubmit, onResend }: CodeFo
                     </FieldDescription>
                     <FieldError>{error}</FieldError>
                 </Field>
-                <Button type="submit" disabled={isPending || code.length < CODE_LENGTH}>
+                <Button type="submit" size="lg" disabled={isPending || code.length < CODE_LENGTH}>
                     {isPending ? "Please wait..." : "Verify"}
                 </Button>
                 <Button type="button" variant="ghost" disabled={isPending} onClick={onResend}>

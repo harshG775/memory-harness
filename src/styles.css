@@ -2,12 +2,23 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/recursive/full.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: "Inter Variable", sans-serif;
+    --animate-file-away: file-away 900ms ease-in-out 500ms both;
+
+    /* What was said, in a casual hand, settling into what gets stored. */
+    @keyframes file-away {
+        from {
+            font-variation-settings:
+                "CASL" 1,
+                "MONO" 0;
+        }
+    }
     --color-sidebar-ring: var(--sidebar-ring);
     --color-semantic: var(--semantic);
     --color-episodic: var(--episodic);
@@ -152,6 +163,21 @@
     --semantic: oklch(0.75 0.12 262);
     --episodic: oklch(0.8 0.12 75);
     --procedural: oklch(0.77 0.12 158);
+}
+
+/* One typeface for both ends of a memory: casual when spoken, monospaced when filed. */
+@utility font-said {
+    font-family: "Recursive Variable", sans-serif;
+    font-variation-settings:
+        "CASL" 1,
+        "MONO" 0;
+}
+
+@utility font-stored {
+    font-family: "Recursive Variable", monospace;
+    font-variation-settings:
+        "CASL" 0,
+        "MONO" 1;
 }
 
 @layer base {
