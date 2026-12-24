@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 
-export function createServer() {
+import { registerMemoryTools } from "./memory-tools";
+
+export function createServer(userId: string) {
     const server = new McpServer({
         name: "memory-harness",
         version: "1.0.0",
@@ -16,6 +18,8 @@ export function createServer() {
             content: [{ type: "text", text: "pong" }],
         }),
     );
+
+    registerMemoryTools(server, userId);
 
     return server;
 }

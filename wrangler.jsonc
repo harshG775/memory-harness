@@ -19,4 +19,15 @@
             "migrations_pattern": "drizzle/*/migration.sql",
         },
     ],
+    "ai": {
+        "binding": "AI",
+        "remote": true,
+    },
+    "vectorize": [
+        {
+            "binding": "VECTORIZE",
+            "index_name": "vectorize",
+            "remote": true,
+        },
+    ],
 }

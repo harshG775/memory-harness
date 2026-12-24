@@ -21,7 +21,7 @@ function Folder() {
             <div className="space-y-2">
                 <p className="font-medium">This folder is empty.</p>
                 <p className="text-muted-foreground">
-                    Connected clients can't save memories yet, only ping the server.{" "}
+                    Ask a connected client to save a memory here.{" "}
                     <Link to="/dashboard" className="text-foreground underline underline-offset-4">
                         Connect a client
                     </Link>
