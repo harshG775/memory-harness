@@ -42,9 +42,9 @@ const SCOPE_LABELS: Record<string, string> = {
 
 // Every connected client gets all the memory tools in packages/mcp. Keep this list in step with them.
 const MEMORY_ACCESS = [
-    { icon: Search, text: "Read and search all your memories, including the recycle bin" },
-    { icon: PenLine, text: "Save new memories and change existing ones" },
-    { icon: ArchiveRestore, text: "Move memories to the recycle bin and restore them" },
+    { icon: Search, text: "Read all your memories and saved files, including the recycle bin" },
+    { icon: PenLine, text: "Save new memories and files, and change existing ones" },
+    { icon: ArchiveRestore, text: "Move memories and files to the recycle bin and restore them" },
 ];
 
 function RouteComponent() {

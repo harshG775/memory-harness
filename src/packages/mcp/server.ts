@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 
+import { registerArtifactTools } from "./artifact-tools";
 import { registerMemoryTools } from "./memory-tools";
 
 export function createServer(userId: string) {
@@ -20,6 +21,7 @@ export function createServer(userId: string) {
     );
 
     registerMemoryTools(server, userId);
+    registerArtifactTools(server, userId);
 
     return server;
 }

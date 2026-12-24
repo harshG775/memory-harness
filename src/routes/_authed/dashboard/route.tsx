@@ -2,10 +2,14 @@ import { createFileRoute, Outlet, useLocation, useParams } from "@tanstack/react
 
 import { AppSidebar } from "#/components/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "#/components/ui/sidebar";
+import { listSavedArtifacts } from "#/packages/artifact/artifact.functions";
 import { listMemories } from "#/packages/memory/memory.functions";
 
 export const Route = createFileRoute("/_authed/dashboard")({
-    loader: async () => ({ memories: await listMemories() }),
+    loader: async () => {
+        const [memories, artifacts] = await Promise.all([listMemories(), listSavedArtifacts()]);
+        return { memories, artifacts };
+    },
     component: DashboardLayout,
 });
 
@@ -17,20 +21,18 @@ function HeaderTrigger() {
 
 function DashboardLayout() {
     const { user } = Route.useRouteContext();
-    const { memories } = Route.useLoaderData();
-    const { type, category } = useParams({ strict: false });
+    const { memories, artifacts } = Route.useLoaderData();
+    const { type, category, kind } = useParams({ strict: false });
     const isBin = useLocation({ select: (location) => location.pathname === "/dashboard/bin" });
 
     return (
         <SidebarProvider>
-            <AppSidebar user={user} memories={memories} />
+            <AppSidebar user={user} memories={memories} artifacts={artifacts} />
             <SidebarInset>
                 <header className="flex h-14 items-center gap-2 border-b px-4">
                     <HeaderTrigger />
-                    {type ? (
-                        <h1 className="font-mono font-medium">
-                            {type}/{category}/
-                        </h1>
+                    {type || kind ? (
+                        <h1 className="font-mono font-medium">{kind ? "artifacts/" : `${type}/${category}/`}</h1>
                     ) : (
                         <h1 className="font-medium">{isBin ? "Recycle bin" : "Overview"}</h1>
                     )}

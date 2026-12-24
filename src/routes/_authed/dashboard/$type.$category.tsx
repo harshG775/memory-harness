@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 
 import { FolderEmpty } from "#/components/folder-empty";
 import { FOLDERS, toneOf } from "#/components/memory-folders";
-import { MemoryTable } from "#/components/memory-table";
+import { FileTable } from "#/components/file-table";
 import { trashMemory } from "#/packages/memory/memory.functions";
 import { MEMORY_FOLDERS, type MemoryCategory, type MemoryFolder } from "#/packages/memory/virtual-path";
 
@@ -33,7 +33,7 @@ function Folder() {
             {files.length === 0 ? (
                 <FolderEmpty category={category as MemoryCategory} />
             ) : (
-                <MemoryTable
+                <FileTable
                     dateLabel="Updated"
                     rows={files.map((file) => {
                         const name = file.path.slice(prefix.length);

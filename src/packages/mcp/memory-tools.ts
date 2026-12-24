@@ -12,7 +12,7 @@ import {
 } from "#/packages/memory/memory-store";
 import { MEMORY_FOLDERS, memoryPathSchema, type MemoryFolder } from "#/packages/memory/virtual-path";
 
-const reply = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });
+import { reply } from "./reply";
 
 export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(

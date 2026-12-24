@@ -1,18 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-import { createAuth } from "#/packages/auth/auth";
+import { requireUserId } from "#/packages/auth/require-user-id";
 import { db } from "#/packages/db";
 
 import { deleteMemory, purgeMemory, restoreMemory } from "./memory-store";
 import { memoryPathSchema } from "./virtual-path";
-
-async function requireUserId() {
-    const session = await createAuth().api.getSession({ headers: getRequestHeaders() });
-    if (!session) throw new Error("Unauthorized");
-    return session.user.id;
-}
 
 // Includes the recycle bin: rows with `deletedAt` set.
 export const listMemories = createServerFn({ method: "GET" }).handler(async () => {

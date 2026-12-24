@@ -21,7 +21,7 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { FieldError } from "#/components/ui/field";
 
-export type MemoryAction = {
+export type FileAction = {
     label: string;
     icon: LucideIcon;
     isDestructive?: boolean;
@@ -30,23 +30,23 @@ export type MemoryAction = {
     run: () => Promise<unknown>;
 };
 
-type Row = { id: string; name: string; date: string; sizeBytes: number; actions: MemoryAction[] };
+type Row = { id: string; name: string; date: string; sizeBytes: number; actions: FileAction[] };
 
-export function MemoryTable({ dateLabel, rows }: { dateLabel: string; rows: Row[] }) {
+export function FileTable({ dateLabel, rows }: { dateLabel: string; rows: Row[] }) {
     const router = useRouter();
-    const [chosen, setChosen] = useState<MemoryAction>();
+    const [chosen, setChosen] = useState<FileAction>();
     const [isOpen, setIsOpen] = useState(false);
     const [isPending, setIsPending] = useState(false);
     const [error, setError] = useState<string>();
 
     // `chosen` stays set while the dialog closes, so its text doesn't vanish mid-animation.
-    function ask(action: MemoryAction) {
+    function ask(action: FileAction) {
         setError(undefined);
         setChosen(action);
         setIsOpen(true);
     }
 
-    async function confirm(action: MemoryAction) {
+    async function confirm(action: FileAction) {
         setIsPending(true);
         try {
             await action.run();
