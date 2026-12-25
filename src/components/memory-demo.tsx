@@ -28,7 +28,7 @@ const EXAMPLES: Example[] = [
     },
     {
         type: "episodic",
-        said: "We're leaving Postgres. Note down why.",
+        said: "We’re leaving Postgres. Note down why.",
         savedAs: "Saved as history (episodic memory)",
         path: "episodic/sessions/database-move.md",
         title: "# Database move",
@@ -56,22 +56,20 @@ export function MemoryDemo() {
         <Tabs
             orientation="vertical"
             defaultValue={EXAMPLES[0].type}
-            className="flex-col gap-0 overflow-hidden rounded-2xl border lg:flex-row"
+            className="w-full min-w-0 flex-col gap-0 overflow-hidden rounded-2xl border bg-background"
         >
-            <div className="space-y-3 p-4 sm:p-6 lg:w-5/12">
-                <h2 className="font-medium">You tell Claude Code</h2>
+            <div className="space-y-3 p-4 text-sm">
+                <h2 className="font-medium">You tell your coding agent</h2>
                 <TabsList activateOnFocus aria-label="Things you might say" className="w-full gap-2 bg-transparent p-0">
                     {EXAMPLES.map((example) => (
                         <TabsTrigger
                             key={example.type}
                             value={example.type}
                             style={toneOf(example.type)}
-                            className="h-auto flex-none flex-col items-start gap-1 rounded-xl border-border p-4 text-left whitespace-normal data-active:border-(--tone) data-active:bg-(--tone)/10 data-active:shadow-none! dark:data-active:border-(--tone) dark:data-active:bg-(--tone)/15"
+                            className="h-auto flex-none flex-col items-start gap-0.5 rounded-lg border-border px-3 py-2 text-left whitespace-normal data-active:border-(--tone) data-active:bg-transparent data-active:shadow-none! dark:data-active:border-(--tone) dark:data-active:bg-transparent"
                         >
-                            <span className="font-said text-lg leading-snug font-medium text-foreground">
-                                “{example.said}”
-                            </span>
-                            <span className="font-normal text-muted-foreground">{example.savedAs}</span>
+                            <span className="text-sm leading-snug font-normal text-foreground">“{example.said}”</span>
+                            <span className="text-xs font-normal text-muted-foreground">{example.savedAs}</span>
                         </TabsTrigger>
                     ))}
                 </TabsList>
@@ -82,27 +80,27 @@ export function MemoryDemo() {
                     key={example.type}
                     value={example.type}
                     style={toneOf(example.type)}
-                    className="flex flex-col border-t text-base lg:border-t-0 lg:border-l"
+                    className="flex flex-col border-t text-sm"
                 >
-                    <div className="flex-1 space-y-3 bg-(--tone)/8 p-4 sm:p-6">
-                        <h3 className="font-stored text-sm font-semibold break-all text-(--tone)">{example.path}</h3>
+                    <div className="space-y-2 p-4">
+                        <h3 className="font-stored text-sm break-all text-(--tone)">{example.path}</h3>
                         <div className="font-stored space-y-1 text-sm leading-relaxed">
-                            <p className="font-bold">{example.title}</p>
+                            <p>{example.title}</p>
                             {example.kept.map((line) => (
                                 <p key={line}>{line}</p>
                             ))}
-                            <p className="-mx-2 rounded-md bg-(--tone)/15 px-2 py-1 motion-safe:animate-file-away">
+                            <p className="-mx-2 rounded-md bg-foreground/8 px-2 py-1">
                                 <span className="sr-only">Just added: </span>
                                 {example.added}
                             </p>
                         </div>
                     </div>
-                    <div className="space-y-3 border-t p-4 sm:p-6">
-                        <h3 className="font-medium">A week later, you ask Claude on the web</h3>
-                        <p className="font-said ml-auto w-fit max-w-[85%] rounded-xl rounded-br-sm bg-muted px-4 py-2">
+                    <div className="space-y-2 border-t p-4">
+                        <h3 className="font-medium">A week later, you ask in another app</h3>
+                        <p className="ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm border px-3 py-1.5">
                             {example.asked}
                         </p>
-                        <p className="max-w-[85%]">{example.answer}</p>
+                        <p className="min-h-[2lh] max-w-[85%]">{example.answer}</p>
                     </div>
                 </TabsContent>
             ))}

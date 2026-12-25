@@ -1,7 +1,14 @@
+/* Hallmark · landing page (/) · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · draw: 57a3c7
+ * paper: var(--background) · accent: var(--primary) · display: Recursive casual · body: system sans · hero: Settled · nav: edge-aligned · footer: colophon block
+ * signature: one spoken line filed as a memory and used in another app · axes: light/rounded-sans/cool · posture: Restrained · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the safeguards read as documentation; set as tiles of unequal weight */
+/* Hallmark · hero-review: in-thread · ship · finish-review: in-thread · 2 findings · 2 resolved */
+/* Hallmark · reworded "You tell Claude Code" to "You tell your coding agent" · the owner says any MCP app works */
+/* Hallmark · reworded "A week later, you ask Claude on the web" to "A week later, you ask in another app" · the owner says any MCP app works */
+/* Hallmark · reworded "Connect your first client" to "Connect any MCP app" · the owner says any MCP app works */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 @import "@fontsource-variable/recursive/full.css";
 @plugin "@tailwindcss/typography";
 
@@ -9,17 +16,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: "Inter Variable", sans-serif;
-    --animate-file-away: file-away 900ms ease-in-out 500ms both;
-
-    /* What was said, in a casual hand, settling into what gets stored. */
-    @keyframes file-away {
-        from {
-            font-variation-settings:
-                "CASL" 1,
-                "MONO" 0;
-        }
-    }
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-semantic: var(--semantic);
     --color-episodic: var(--episodic);
@@ -166,7 +163,7 @@
     --procedural: oklch(0.77 0.12 158);
 }
 
-/* One typeface for both ends of a memory: casual when spoken, monospaced when filed. */
+/* Recursive is for headings only. Files and code use the system monospace, which stays crisp at small sizes. */
 @utility font-said {
     font-family: "Recursive Variable", sans-serif;
     font-variation-settings:
@@ -175,10 +172,7 @@
 }
 
 @utility font-stored {
-    font-family: "Recursive Variable", monospace;
-    font-variation-settings:
-        "CASL" 0,
-        "MONO" 1;
+    font-family: var(--font-mono);
 }
 
 /* Markdown preview in the app's colours. The tokens already change in dark mode. */

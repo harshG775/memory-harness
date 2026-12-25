@@ -1,11 +1,11 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 
+import { ConnectTabs } from "#/components/connect-tabs";
 import { CopyLine } from "#/components/copy-line";
 import { FileLink } from "#/components/file-link";
 import { FOLDERS } from "#/components/memory-folders";
 import { savedFiles } from "#/components/saved-files";
 import { Item, ItemContent, ItemMedia, ItemTitle } from "#/components/ui/item";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getMcpUrl } from "#/packages/auth/auth.functions";
 import { listApps } from "#/packages/auth/connected-apps.functions";
 
@@ -32,23 +32,7 @@ function Overview() {
     const connect = (
         <section className="space-y-3">
             <h2 className="font-said text-lg font-bold">{appCount === 0 ? "Connect an app" : "Connect another app"}</h2>
-            <Tabs defaultValue="claude-code" className="gap-3">
-                <TabsList>
-                    <TabsTrigger value="claude-code">Claude Code</TabsTrigger>
-                    <TabsTrigger value="other">Other apps</TabsTrigger>
-                </TabsList>
-                <TabsContent value="claude-code" className="space-y-3 text-base">
-                    <p>Run this in your terminal.</p>
-                    <CopyLine text={`claude mcp add --transport http memory-harness ${mcpUrl}`} />
-                    <p>
-                        Then, in Claude Code, run <code className="font-mono">/mcp</code> and sign in to memory-harness.
-                    </p>
-                </TabsContent>
-                <TabsContent value="other" className="space-y-3 text-base">
-                    <p>Add this as a remote MCP server, then sign in.</p>
-                    <CopyLine text={mcpUrl} />
-                </TabsContent>
-            </Tabs>
+            <ConnectTabs mcpUrl={mcpUrl} />
             {appCount > 0 && (
                 <p className="text-sm text-muted-foreground">
                     {appCount === 1 ? "1 app is" : `${appCount} apps are`} connected.{" "}

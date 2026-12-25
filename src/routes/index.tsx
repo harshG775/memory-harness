@@ -1,10 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
+import { BackgroundBoxes } from "#/components/background-boxes";
 import { CanvasDemo } from "#/components/canvas-demo";
-import { CopyLine } from "#/components/copy-line";
+import { ConnectDiagram } from "#/components/connect-diagram";
+import { ConnectTabs } from "#/components/connect-tabs";
 import { Logo } from "#/components/logo";
 import { MemoryDemo } from "#/components/memory-demo";
+import { toneOf } from "#/components/memory-folders";
+import { ThemeToggle } from "#/components/theme-toggle";
 import { buttonVariants } from "#/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#/components/ui/card";
+import { Separator } from "#/components/ui/separator";
+import { cn } from "#/lib/utils";
 import { getMcpUrl, getSession } from "#/packages/auth/auth.functions";
 import { embedCode } from "#/packages/canvas/embed";
 
@@ -16,6 +24,24 @@ export const Route = createFileRoute("/")({
     component: Home,
 });
 
+const SECTION_LINK = cn(buttonVariants({ variant: "ghost" }), "px-3 font-normal text-muted-foreground");
+const SECTION_LINKS = (
+    <>
+        <a href="#memory" className={SECTION_LINK}>
+            Memory
+        </a>
+        <a href="#canvas" className={SECTION_LINK}>
+            Canvas
+        </a>
+        <a href="#sharing" className={SECTION_LINK}>
+            Sharing
+        </a>
+        <a href="#connect" className={SECTION_LINK}>
+            Connect
+        </a>
+    </>
+);
+
 const SHARING_RULES = [
     "Anyone with the link can read it. Nobody can edit it.",
     "It shows the version you published until you press Update.",
@@ -23,163 +49,226 @@ const SHARING_RULES = [
     "Move the file to the recycle bin and the link stops working.",
 ];
 
+// The paths the two demos on this page use, so a folder of memories looks like one.
+const SAMPLE_PATHS = [
+    { type: "semantic", path: "semantic/you/preferences.md" },
+    { type: "semantic", path: "semantic/areas/launch.md" },
+    { type: "episodic", path: "episodic/sessions/database-move.md" },
+    { type: "procedural", path: "procedural/skills/release.md" },
+];
+
 const SAFEGUARDS = [
     {
         title: "Found by meaning",
         body: "Ask about “the database switch” and your assistant finds the note, even if it never uses those words.",
+        span: "lg:col-span-7",
+        shown: (
+            <div className="space-y-3">
+                <p className="ml-auto w-fit rounded-lg rounded-br-sm border px-3 py-1.5 text-sm">
+                    “the database switch”
+                </p>
+                <div style={toneOf("episodic")} className="font-stored space-y-1 rounded-lg border p-3 text-sm">
+                    <p className="break-all text-(--tone)">episodic/sessions/database-move.md</p>
+                    <p>- Why: slow cold starts</p>
+                </div>
+            </div>
+        ),
     },
     {
         title: "Readable by you",
         body: "Each memory is a markdown file in a folder you can browse. You always know what your assistants know.",
+        span: "lg:col-span-5",
+        shown: (
+            <ul className="font-stored space-y-2 text-sm">
+                {SAMPLE_PATHS.map(({ type, path }) => (
+                    <li key={path} style={toneOf(type)} className="break-all text-(--tone)">
+                        {path}
+                    </li>
+                ))}
+            </ul>
+        ),
     },
     {
         title: "No silent overwrites",
         body: "Every file has a version. A client working from an old one has to read it again before it can save.",
+        span: "lg:col-span-4",
     },
     {
         title: "Deleting can be undone",
         body: "Deleted memories and files wait in a recycle bin. Restore them, or delete them forever yourself.",
+        span: "lg:col-span-4",
     },
     {
         title: "Watch it happen",
         body: "A live activity page lists what each client reads and writes as it does it, without the contents.",
+        span: "lg:col-span-4",
     },
     {
         title: "Cut off any app",
-        body: "See every client you've connected, and remove its access from your dashboard.",
+        body: "See every client you’ve connected, and remove its access from your dashboard.",
+        span: "lg:col-span-6",
     },
     {
         title: "Previews are boxed in",
-        body: "A web page your assistant wrote runs in a sandbox. It can't reach your account or your memory.",
+        body: "A web page your assistant wrote runs in a sandbox. It can’t reach your account or your memory.",
+        span: "lg:col-span-6",
     },
 ];
 
-const HEADING = "font-said text-3xl font-bold tracking-tight text-balance";
+const CONTAINER = "mx-auto w-full max-w-6xl px-4 sm:px-6";
+const HEADING = "font-said min-w-0 text-2xl leading-tight font-semibold tracking-tight text-balance lg:text-3xl";
+const LEAD = "text-base text-pretty";
+// One high-contrast focus outline for every control on the page.
+const FOCUS =
+    "**:focus-visible:outline-2 **:focus-visible:outline-offset-2 **:focus-visible:outline-foreground **:focus-visible:outline-solid";
+const ACTION = "h-10 bg-foreground px-5 text-background hover:bg-foreground/85";
+
+/** Every section under the hero has the same rule, spacing and heading. */
+function Section({ id, title, lead, children }: { id: string; title: string; lead: string; children: ReactNode }) {
+    return (
+        <section id={id} className="border-t py-14 lg:py-20">
+            <div className={cn(CONTAINER, "space-y-8")}>
+                <div className="max-w-2xl space-y-3">
+                    <h2 className={HEADING}>{title}</h2>
+                    <p className={cn(LEAD, "text-muted-foreground")}>{lead}</p>
+                </div>
+                {children}
+            </div>
+        </section>
+    );
+}
 
 function Home() {
     const { isSignedIn, mcpUrl } = Route.useLoaderData();
     const shareUrl = `${new URL(mcpUrl).origin}/public/artifacts/4b7e91c2d05a`;
 
+    const signInLink = (
+        <Link
+            to={isSignedIn ? "/dashboard" : "/sign-in"}
+            className={cn(buttonVariants({ variant: "outline" }), "px-4")}
+        >
+            {isSignedIn ? "Dashboard" : "Sign in"}
+        </Link>
+    );
+
     return (
-        <div className="mx-auto max-w-5xl px-4 sm:px-8">
-            <header className="flex h-16 items-center gap-6">
-                <Logo className="mr-auto" />
-                <nav aria-label="On this page" className="flex gap-6 text-muted-foreground max-sm:hidden">
-                    <a href="#canvas" className="hover:text-foreground">
-                        Canvas
-                    </a>
-                    <a href="#sharing" className="hover:text-foreground">
-                        Sharing
-                    </a>
-                    <a href="#connect" className="hover:text-foreground">
-                        Connect
-                    </a>
-                </nav>
-                <Link to={isSignedIn ? "/dashboard" : "/sign-in"} className={buttonVariants({ variant: "outline" })}>
-                    {isSignedIn ? "Dashboard" : "Sign in"}
-                </Link>
+        <div className={cn("overflow-x-clip selection:bg-primary/35", FOCUS)}>
+            <header className="border-b">
+                <div className={cn(CONTAINER, "flex h-14 items-center gap-6")}>
+                    <Logo className="mr-auto text-base" />
+                    <nav aria-label="On this page" className="flex gap-2 max-sm:hidden">
+                        {SECTION_LINKS}
+                    </nav>
+                    {signInLink}
+                </div>
             </header>
 
-            <main className="space-y-28 pt-10 pb-24 sm:pt-16">
-                <div className="space-y-12">
-                    <div className="space-y-6">
-                        <h1 className="font-said text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl">
-                            Tell one assistant.
-                            <br />
-                            The others remember.
-                        </h1>
-                        <p className="max-w-xl text-lg text-muted-foreground">
-                            memory-harness is one long-term memory for all your AI clients. They save what they learn
-                            and the files they make over MCP, and you can read, edit and share every one.
-                        </p>
-                        <Link
-                            to={isSignedIn ? "/dashboard" : "/sign-up"}
-                            className={buttonVariants({ size: "lg", className: "px-5" })}
-                        >
-                            {isSignedIn ? "Open dashboard" : "Create your account"}
-                        </Link>
-                    </div>
-                    <MemoryDemo />
+            <main>
+                <div className="relative isolate">
+                    <BackgroundBoxes />
+                    <section
+                        className={cn(CONTAINER, "grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20")}
+                    >
+                        <div data-quiet className="min-w-0 space-y-5">
+                            <h1 className="font-said text-4xl leading-[1.1] font-semibold tracking-tight wrap-break-word text-balance sm:text-5xl">
+                                Tell one assistant. The others remember.
+                            </h1>
+                            <p className={cn(LEAD, "max-w-md text-muted-foreground")}>
+                                One long-term memory for every AI app that supports MCP.
+                            </p>
+                            <Link to={isSignedIn ? "/dashboard" : "/sign-up"} className={cn(buttonVariants(), ACTION)}>
+                                {isSignedIn ? "Open dashboard" : "Create your account"}
+                            </Link>
+                        </div>
+                        <MemoryDemo />
+                    </section>
                 </div>
 
-                <section id="canvas" className="scroll-mt-8 space-y-8">
-                    <div className="space-y-3">
-                        <h2 className={HEADING}>Open what they make</h2>
-                        <p className="max-w-2xl text-muted-foreground">
-                            Pages, diagrams, documents and code your assistants save open in a canvas, beside the memory
-                            that mentions them. Keep several open, edit them, and see the result. Try clicking a file
-                            name.
-                        </p>
-                    </div>
-                    <CanvasDemo />
-                </section>
-
-                <section id="sharing" className="grid scroll-mt-8 gap-8 lg:grid-cols-[5fr_7fr]">
-                    <div className="space-y-3">
-                        <h2 className={HEADING}>Share one file, not your memory</h2>
-                        <p className="text-muted-foreground">
-                            Publish a file from your dashboard to get a public link. Your assistants can't publish
-                            anything for you.
-                        </p>
-                    </div>
-                    <div className="min-w-0 space-y-6">
-                        <dl className="space-y-4">
-                            <div className="space-y-2">
-                                <dt className="font-medium">As a link</dt>
-                                <dd className="font-stored rounded-lg border bg-muted/50 p-3 text-sm wrap-anywhere">
-                                    {shareUrl}
-                                </dd>
-                            </div>
-                            <div className="space-y-2">
-                                <dt className="font-medium">On your own site</dt>
-                                <dd className="font-stored rounded-lg border bg-muted/50 p-3 text-sm wrap-anywhere">
-                                    {embedCode(`${shareUrl}/embed`, "signup.html")}
-                                </dd>
-                            </div>
-                        </dl>
-                        <ul className="divide-y border-y">
-                            {SHARING_RULES.map((rule) => (
-                                <li key={rule} className="py-3">
-                                    {rule}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </section>
-
-                <section className="grid gap-8 lg:grid-cols-[5fr_7fr]">
-                    <h2 className={HEADING}>Your memory stays yours to check</h2>
-                    <dl className="divide-y border-y">
-                        {SAFEGUARDS.map(({ title, body }) => (
-                            <div key={title} className="grid gap-1 py-5 sm:grid-cols-[2fr_3fr] sm:gap-6">
-                                <dt className="font-medium">{title}</dt>
-                                <dd className="text-muted-foreground">{body}</dd>
-                            </div>
+                <Section
+                    id="memory"
+                    title="Your memory stays yours to check"
+                    lead="Read what your assistants save, undo what they delete and cut off any app."
+                >
+                    <ul className="grid gap-3 lg:grid-cols-12">
+                        {SAFEGUARDS.map(({ title, body, span, shown }) => (
+                            <li key={title} className={cn("flex min-w-0", span)}>
+                                <Card className="w-full justify-between gap-5 bg-transparent shadow-none [--card-spacing:--spacing(5)]">
+                                    <CardHeader className="gap-2">
+                                        <CardTitle className="font-said text-base leading-tight font-semibold text-balance">
+                                            <h3>{title}</h3>
+                                        </CardTitle>
+                                        <CardDescription className="max-w-[56ch] text-sm text-pretty text-muted-foreground">
+                                            {body}
+                                        </CardDescription>
+                                    </CardHeader>
+                                    {shown && <CardContent>{shown}</CardContent>}
+                                </Card>
+                            </li>
                         ))}
-                    </dl>
-                </section>
+                    </ul>
+                </Section>
 
-                <section id="connect" className="grid scroll-mt-8 gap-8 lg:grid-cols-[5fr_7fr]">
-                    <h2 className={HEADING}>Connect your first client</h2>
-                    <div className="min-w-0 space-y-6">
-                        <div className="space-y-3">
-                            <p>
-                                In Claude Code, run this, then <code className="font-stored">/mcp</code> to sign in.
-                            </p>
-                            <CopyLine text={`claude mcp add --transport http memory-harness ${mcpUrl}`} />
+                <Section
+                    id="canvas"
+                    title="Open what they make"
+                    lead="Pages, diagrams, documents and code your assistants save open in a canvas, beside the memory that mentions them. Keep several open, edit them, and see the result. Try clicking a file name."
+                >
+                    <CanvasDemo />
+                </Section>
+
+                <Section
+                    id="sharing"
+                    title="Share one file, not your memory"
+                    lead="Publish a file from your dashboard to get a public link. Your assistants can’t publish anything for you."
+                >
+                    <dl className="space-y-6 text-sm">
+                        <div className="space-y-2">
+                            <dt className="text-muted-foreground">As a link</dt>
+                            <dd className="font-stored wrap-anywhere">{shareUrl}</dd>
                         </div>
-                        <div className="space-y-3">
-                            <p>In other clients, add this as a remote MCP server.</p>
-                            <CopyLine text={mcpUrl} />
+                        <div className="space-y-2">
+                            <dt className="text-muted-foreground">On your own site</dt>
+                            <dd className="font-stored rounded-lg border p-4 wrap-anywhere">
+                                {embedCode(`${shareUrl}/embed`, "signup.html")}
+                            </dd>
                         </div>
-                        {!isSignedIn && (
-                            <Link to="/sign-up" className={buttonVariants({ size: "lg", className: "px-5" })}>
-                                Create your account
-                            </Link>
-                        )}
+                    </dl>
+                    <ul className="grid gap-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                        {SHARING_RULES.map((rule) => (
+                            <li key={rule} className="space-y-3 text-pretty">
+                                <Separator />
+                                <p className="text-muted-foreground">{rule}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+
+                <Section id="connect" title="Connect any MCP app" lead="Add one address to your app, then sign in.">
+                    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+                        <ConnectDiagram />
+                        <div className="min-w-0 space-y-6">
+                            <ConnectTabs mcpUrl={mcpUrl} />
+                            {!isSignedIn && (
+                                <Link to="/sign-up" className={cn(buttonVariants(), ACTION)}>
+                                    Create your account
+                                </Link>
+                            )}
+                        </div>
                     </div>
-                </section>
+                </Section>
             </main>
+
+            <footer>
+                <Separator />
+                <div className={cn(CONTAINER, "flex flex-wrap items-center gap-x-6 gap-y-4 py-8")}>
+                    <Logo className="mr-auto text-base" />
+                    <nav aria-label="Footer" className="flex flex-wrap gap-2">
+                        {SECTION_LINKS}
+                    </nav>
+                    <ThemeToggle />
+                    {signInLink}
+                </div>
+            </footer>
         </div>
     );
 }

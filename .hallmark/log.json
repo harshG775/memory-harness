@@ -1,0 +1,21 @@
+[
+    {
+        "mode": "redesign",
+        "depth": "full",
+        "scope": "page",
+        "shape": "Workbench",
+        "theme": "brand",
+        "axes": "light/rounded-sans/cool",
+        "hero": "Settled",
+        "nav": "slab",
+        "footer": "colophon block",
+        "imagery": "product demos built from the app components",
+        "entry": "nothing",
+        "fingerprint": "Left-margin|Asymmetric spans|Negative space|Solid|Tightly cropped|None",
+        "sections": ["hero demo", "showcase canvas", "band sharing", "bento safeguards", "split connect", "footer"],
+        "signature": "one spoken line filed as a memory and used in another app",
+        "waived": [],
+        "prompt": "redesign the memory-harness landing page: one long-term memory for AI apps over MCP",
+        "date": "2026-12-25"
+    }
+]

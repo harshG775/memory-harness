@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { ArtifactPreview } from "#/components/canvas/artifact-preview";
 import { iconOf, lookOf } from "#/components/file-icon";
 import { toneOf } from "#/components/memory-folders";
+import { Button } from "#/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { cn } from "#/lib/utils";
 import type { ArtifactPath } from "#/packages/artifact/artifact-path";
@@ -69,25 +70,25 @@ export function CanvasDemo() {
     const [active, setActive] = useState<string>(PAGE);
 
     const reference = (path: ArtifactPath) => (
-        <button
-            type="button"
+        <Button
+            variant="link"
             style={toneOf(lookOf(path).tone)}
             className={cn(
-                "cursor-pointer rounded-sm text-left break-all underline decoration-dotted underline-offset-4",
-                path === active && "bg-(--tone)/20",
+                "-mx-2 h-8 cursor-pointer px-2 text-sm font-normal text-foreground underline decoration-dotted",
+                path === active && "bg-foreground/8",
             )}
             onClick={() => setActive(path)}
         >
             {path}
-        </button>
+        </Button>
     );
 
     return (
         <div className="flex flex-col overflow-hidden rounded-2xl border lg:flex-row">
-            <div className="space-y-4 bg-semantic/8 p-4 sm:p-6 lg:w-5/12">
-                <h3 className="font-stored text-sm font-semibold break-all text-semantic">semantic/areas/launch.md</h3>
-                <div className="font-stored space-y-3 text-sm leading-relaxed">
-                    <p className="font-bold"># Tide launch</p>
+            <div className="space-y-4 p-4 sm:p-5 lg:w-5/12 xl:w-4/12">
+                <h3 className="font-stored text-sm break-all text-semantic">semantic/areas/launch.md</h3>
+                <div className="font-stored space-y-2 text-sm leading-relaxed">
+                    <p># Tide launch</p>
                     <p>The waitlist page is {reference(PAGE)}.</p>
                     <p>Its logo is {reference(MARK)}.</p>
                     <p>The words for launch day are in {reference(POST)}.</p>
@@ -101,7 +102,7 @@ export function CanvasDemo() {
             >
                 <TabsList
                     aria-label="Open files"
-                    className="h-auto! w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none bg-muted/40 px-2 pt-2 pb-0 shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none]"
+                    className="h-auto! w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none bg-transparent px-2 pt-2 pb-0 shadow-[inset_0_-1px_0_var(--border)] [scrollbar-width:none]"
                 >
                     {FILES.map(({ path }) => {
                         const Icon = iconOf(path);
@@ -124,7 +125,7 @@ export function CanvasDemo() {
                         key={path}
                         value={path}
                         keepMounted
-                        className="flex h-80 flex-none flex-col overflow-auto"
+                        className="flex h-80 flex-none flex-col overflow-auto lg:h-96"
                     >
                         {view}
                     </TabsContent>
