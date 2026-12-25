@@ -5,7 +5,7 @@ import { user } from "./auth.schema";
 import { now } from "./columns";
 
 /**
- * A copy of an artifact that anyone with its link can view, at /p/<id>. Later edits to the artifact
+ * A copy of an artifact that anyone with its link can view, at /public/artifacts/<id>. Later edits to the artifact
  * don't change it until it is published again. Moving the artifact to the recycle bin removes the row.
  * Reads and writes are in packages/artifact/publish-store.ts.
  */

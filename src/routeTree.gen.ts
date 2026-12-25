@@ -19,12 +19,12 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthedConsentRouteImport } from './routes/_authed/consent'
 import { Route as AuthedDashboardRouteRouteImport } from './routes/_authed/dashboard/route'
 import { Route as ApiActivityRouteImport } from './routes/api/activity'
-import { Route as PIdRouteImport } from './routes/p.$id'
 import { Route as AuthedDashboardIndexRouteImport } from './routes/_authed/dashboard/index'
 import { Route as AuthedDashboardActivityRouteImport } from './routes/_authed/dashboard/activity'
 import { Route as AuthedDashboardAppsRouteImport } from './routes/_authed/dashboard/apps'
 import { Route as AuthedDashboardBinRouteImport } from './routes/_authed/dashboard/bin'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as PublicArtifactsIdRouteImport } from './routes/public.artifacts.$id'
 import { Route as AuthedDashboardTypeCategoryRouteImport } from './routes/_authed/dashboard/$type.$category'
 import { Route as AuthedDashboardArtifactsKindRouteImport } from './routes/_authed/dashboard/artifacts.$kind'
 import { Route as AuthedDashboardFilesSplatRouteImport } from './routes/_authed/dashboard/files.$'
@@ -77,11 +77,6 @@ const ApiActivityRoute = ApiActivityRouteImport.update({
   path: '/api/activity',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PIdRoute = PIdRouteImport.update({
-  id: '/p/$id',
-  path: '/p/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthedDashboardIndexRoute = AuthedDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -105,6 +100,11 @@ const AuthedDashboardBinRoute = AuthedDashboardBinRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicArtifactsIdRoute = PublicArtifactsIdRouteImport.update({
+  id: '/public/artifacts/$id',
+  path: '/public/artifacts/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedDashboardTypeCategoryRoute =
@@ -135,11 +135,11 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute
   '/consent': typeof AuthedConsentRoute
   '/api/activity': typeof ApiActivityRoute
-  '/p/$id': typeof PIdRoute
   '/dashboard/activity': typeof AuthedDashboardActivityRoute
   '/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/dashboard/bin': typeof AuthedDashboardBinRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/public/artifacts/$id': typeof PublicArtifactsIdRoute
   '/dashboard/': typeof AuthedDashboardIndexRoute
   '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
@@ -153,11 +153,11 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute
   '/consent': typeof AuthedConsentRoute
   '/api/activity': typeof ApiActivityRoute
-  '/p/$id': typeof PIdRoute
   '/dashboard/activity': typeof AuthedDashboardActivityRoute
   '/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/dashboard/bin': typeof AuthedDashboardBinRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/public/artifacts/$id': typeof PublicArtifactsIdRoute
   '/dashboard': typeof AuthedDashboardIndexRoute
   '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
@@ -175,11 +175,11 @@ export interface FileRoutesById {
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/_authed/consent': typeof AuthedConsentRoute
   '/api/activity': typeof ApiActivityRoute
-  '/p/$id': typeof PIdRoute
   '/_authed/dashboard/activity': typeof AuthedDashboardActivityRoute
   '/_authed/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/_authed/dashboard/bin': typeof AuthedDashboardBinRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/public/artifacts/$id': typeof PublicArtifactsIdRoute
   '/_authed/dashboard/': typeof AuthedDashboardIndexRoute
   '/_authed/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/_authed/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
@@ -196,11 +196,11 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/consent'
     | '/api/activity'
-    | '/p/$id'
     | '/dashboard/activity'
     | '/dashboard/apps'
     | '/dashboard/bin'
     | '/api/auth/$'
+    | '/public/artifacts/$id'
     | '/dashboard/'
     | '/dashboard/$type/$category'
     | '/dashboard/artifacts/$kind'
@@ -214,11 +214,11 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/consent'
     | '/api/activity'
-    | '/p/$id'
     | '/dashboard/activity'
     | '/dashboard/apps'
     | '/dashboard/bin'
     | '/api/auth/$'
+    | '/public/artifacts/$id'
     | '/dashboard'
     | '/dashboard/$type/$category'
     | '/dashboard/artifacts/$kind'
@@ -235,11 +235,11 @@ export interface FileRouteTypes {
     | '/_auth/sign-up'
     | '/_authed/consent'
     | '/api/activity'
-    | '/p/$id'
     | '/_authed/dashboard/activity'
     | '/_authed/dashboard/apps'
     | '/_authed/dashboard/bin'
     | '/api/auth/$'
+    | '/public/artifacts/$id'
     | '/_authed/dashboard/'
     | '/_authed/dashboard/$type/$category'
     | '/_authed/dashboard/artifacts/$kind'
@@ -253,8 +253,8 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiActivityRoute: typeof ApiActivityRoute
-  PIdRoute: typeof PIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  PublicArtifactsIdRoute: typeof PublicArtifactsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -329,13 +329,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiActivityRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/p/$id': {
-      id: '/p/$id'
-      path: '/p/$id'
-      fullPath: '/p/$id'
-      preLoaderRoute: typeof PIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authed/dashboard/': {
       id: '/_authed/dashboard/'
       path: '/'
@@ -369,6 +362,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/public/artifacts/$id': {
+      id: '/public/artifacts/$id'
+      path: '/public/artifacts/$id'
+      fullPath: '/public/artifacts/$id'
+      preLoaderRoute: typeof PublicArtifactsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/dashboard/$type/$category': {
@@ -453,8 +453,8 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiActivityRoute: ApiActivityRoute,
-  PIdRoute: PIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  PublicArtifactsIdRoute: PublicArtifactsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

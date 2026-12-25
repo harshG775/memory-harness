@@ -10,7 +10,7 @@ import { Button } from "#/components/ui/button";
 import { openPublished } from "#/packages/artifact/artifact.functions";
 
 // Anyone with the link can open this page. It only ever shows: nothing here writes.
-export const Route = createFileRoute("/p/$id")({
+export const Route = createFileRoute("/public/artifacts/$id")({
     ssr: "data-only",
     loader: async ({ params }) => {
         const published = await openPublished({ data: { id: params.id } });

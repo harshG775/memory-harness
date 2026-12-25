@@ -12,7 +12,7 @@ export function CopyLine({ text }: { text: string }) {
 
     return (
         <div className="flex items-start gap-3 rounded-lg border bg-muted/50 p-3">
-            <code className="min-w-0 flex-1 self-center font-mono text-sm break-words">{text}</code>
+            <code className="min-w-0 flex-1 self-center font-mono text-sm wrap-anywhere">{text}</code>
             <Button variant="outline" size="sm" onClick={copy}>
                 {isCopied ? "Copied" : "Copy"}
             </Button>

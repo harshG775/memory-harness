@@ -63,7 +63,9 @@ export function PublishButton({ path, version, isDirty }: PublishButtonProps) {
                             Don't publish anything private.
                         </DialogDescription>
                     </DialogHeader>
-                    {publication && <CopyLine key={publication.id} text={`${location.origin}/p/${publication.id}`} />}
+                    {publication && (
+                        <CopyLine key={publication.id} text={`${location.origin}/public/artifacts/${publication.id}`} />
+                    )}
                     {isOutdated && (
                         <p>The file changed since you published it. The link still shows the old version.</p>
                     )}
