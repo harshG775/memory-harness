@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { Logo } from "#/components/logo";
+
 type Props = { title: string; description?: string; children: ReactNode };
 
 // The frame for signing in, signing up and consent. The header lines up with the home page's.
@@ -8,8 +10,8 @@ export function AuthShell({ title, description, children }: Props) {
     return (
         <div className="mx-auto max-w-5xl px-4 sm:px-8">
             <header className="flex h-16 items-center">
-                <Link to="/" className="text-lg font-semibold tracking-tight">
-                    memory-harness
+                <Link to="/">
+                    <Logo />
                 </Link>
             </header>
             <main className="mx-auto max-w-sm space-y-8 pt-10 pb-16 sm:pt-16">

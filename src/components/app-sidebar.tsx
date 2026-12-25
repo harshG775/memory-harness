@@ -3,6 +3,7 @@ import { Activity, ChevronRight, House, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ARTIFACT_KINDS, kindOf, type ArtifactKind } from "#/components/artifact-kinds";
+import { Logo } from "#/components/logo";
 import { FOLDERS, toneOf } from "#/components/memory-folders";
 import {
     Sidebar,
@@ -54,8 +55,8 @@ export function AppSidebar({ user, memories, artifacts }: Props) {
         <Sidebar>
             <SidebarHeader className="h-14 flex-row items-center px-4">
                 <SidebarTrigger />
-                <Link to="/" className="text-lg font-semibold tracking-tight">
-                    memory-harness
+                <Link to="/">
+                    <Logo />
                 </Link>
             </SidebarHeader>
             <SidebarContent className="gap-0">

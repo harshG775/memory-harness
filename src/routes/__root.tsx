@@ -41,8 +41,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         links: [
             {
                 rel: "icon",
-                // One bar per memory type.
-                href: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%221%22 y=%222%22 width=%2214%22 height=%223%22 rx=%221%22 fill=%22%233b63c4%22/%3E%3Crect x=%221%22 y=%226.5%22 width=%2214%22 height=%223%22 rx=%221%22 fill=%22%23a8660f%22/%3E%3Crect x=%221%22 y=%2211%22 width=%2214%22 height=%223%22 rx=%221%22 fill=%22%2318774c%22/%3E%3C/svg%3E",
+                type: "image/svg+xml",
+                href: "/favicon.svg",
             },
             {
                 rel: "stylesheet",

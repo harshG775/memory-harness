@@ -30,5 +30,8 @@
     },
     "[jsonc]": {
         "editor.defaultFormatter": "oxc.oxc-vscode"
+    },
+    "[svg]": {
+        "editor.defaultFormatter": "jock.svg"
     }
 }
