@@ -19,6 +19,10 @@ export const activity = sqliteTable(
         tool: text("tool").notNull(),
         // The path or search words the call was about. Never file contents.
         target: text("target"),
+        // What it did: sizes, versions, the paths a search or list returned. Never file contents either.
+        detail: text("detail"),
+        // What the app was told when the call failed.
+        error: text("error"),
         isError: integer("is_error", { mode: "boolean" }).notNull(),
         durationMs: integer("duration_ms").notNull(),
         createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),

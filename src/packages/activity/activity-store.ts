@@ -4,7 +4,7 @@ import { db } from "#/packages/db";
 import { activity } from "#/packages/db/schema";
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 500;
 
 const oldest = () => new Date(Date.now() - KEEP_MS);
 

@@ -26,6 +26,8 @@ describe("rowFromSpan", () => {
             clientId: "client-1",
             tool: "memory_read",
             target: "semantic/you/profile.md",
+            detail: null,
+            error: null,
             isError: false,
             durationMs: 1250,
         });

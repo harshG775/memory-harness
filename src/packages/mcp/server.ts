@@ -1,14 +1,13 @@
-import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
+import { McpServer } from "@modelcontextprotocol/server";
 import { SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
-import { trace } from "@opentelemetry/api";
 
-import { TARGET_ATTRIBUTE, targetOf } from "#/packages/activity/span-row";
 import { MAX_MEMORY_BYTES } from "#/packages/memory/memory-store";
 import { BUILT_IN_SKILL, MANIFEST } from "#/packages/skill/skill-path";
 import { listSkillFiles, readManifests, readSkillFile } from "#/packages/skill/skill-store";
 import { FOLDER_ABOUT, MEMORY_FOLDERS, type MemoryCategory } from "#/packages/memory/virtual-path";
 
 import { registerArtifactTools } from "./artifact-tools";
+import { recordDetails } from "./call-details";
 import { registerMemoryTools } from "./memory-tools";
 import { SERVER_NAME, SERVER_SHORT_NAME } from "./server-name";
 import { createSkillSource, withBuiltInSkill, type SkillStore } from "./skills";
@@ -54,22 +53,7 @@ export function createServer(userId: string) {
         },
     );
 
-    // The SDK doesn't record arguments, so note which file or search each call is about.
-    server.server.use("tools/call", async (request, ctx, next) => {
-        const span = trace.getActiveSpan();
-        const args = request.params?.arguments as Record<string, unknown> | undefined;
-        const target = targetOf(args);
-        if (target) span?.setAttribute(TARGET_ATTRIBUTE, target);
-
-        const result = await next(request, ctx);
-        // Restoring goes by id. The reply says which file came back.
-        const [reply] = (result as CallToolResult).content ?? [];
-        if (args?.id && !(result as CallToolResult).isError && reply?.type === "text") {
-            const restored = targetOf(JSON.parse(reply.text) as Record<string, unknown>);
-            if (restored) span?.setAttribute(TARGET_ATTRIBUTE, restored);
-        }
-        return result;
-    });
+    recordDetails(server);
 
     server.registerTool(
         "ping",

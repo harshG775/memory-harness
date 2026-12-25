@@ -1,31 +1,22 @@
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
-import { Activity as ActivityIcon, Eye, List, PenLine, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Activity as ActivityIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { FileLink } from "#/components/file-link";
+import { ActivityFeed } from "#/components/activity-feed";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#/components/ui/empty";
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "#/components/ui/item";
 import type { Activity } from "#/packages/activity/activity-store";
 import { listRecentActivity } from "#/packages/activity/activity.functions";
 import { isArtifactPath } from "#/packages/artifact/artifact-path";
 import { isMemoryPath } from "#/packages/memory/virtual-path";
 
 export const Route = createFileRoute("/_authed/dashboard/activity")({
+    // Times are shown in the reader's own time zone, which only the browser knows.
+    ssr: "data-only",
     loader: () => listRecentActivity(),
     component: ActivityPage,
 });
 
 const dashboard = getRouteApi("/_authed/dashboard");
-
-// Tool names end in what they do, such as `memory_write`.
-const ACTION_ICONS = {
-    write: PenLine,
-    read: Eye,
-    search: Search,
-    list: List,
-    delete: Trash2,
-    restore: RotateCcw,
-};
 
 const STATUS = { connecting: "Connecting...", live: "Live", closed: "Disconnected. Reload the page." };
 
@@ -48,7 +39,7 @@ function useLiveActivity(loaded: Activity[]) {
             source.onmessage = ({ data }) => {
                 const call = JSON.parse(data) as Activity;
                 lastId.current = call.id;
-                setArrived((calls) => [{ ...call, createdAt: new Date(call.createdAt) }, ...calls].slice(0, 100));
+                setArrived((calls) => [{ ...call, createdAt: new Date(call.createdAt) }, ...calls].slice(0, 500));
             };
             source.onerror = () => {
                 clearTimeout(lost);
@@ -78,7 +69,7 @@ function useLiveActivity(loaded: Activity[]) {
     }, []);
 
     const byId = new Map([...loaded, ...arrived].map((call) => [call.id, call]));
-    return { calls: [...byId.values()].sort((a, b) => b.id - a.id).slice(0, 100), arrived, status };
+    return { calls: [...byId.values()].sort((a, b) => b.id - a.id).slice(0, 500), arrived, status };
 }
 
 // The files that can be opened. Calls that arrived after the dashboard loaded its lists change them.
@@ -98,7 +89,7 @@ function ActivityPage() {
     const openable = liveFiles([...memories, ...artifacts], arrived);
 
     return (
-        <div className="space-y-4">
+        <div className="max-w-3xl space-y-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p>Recent calls from your connected apps, kept for 7 days.</p>
                 <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -122,44 +113,7 @@ function ActivityPage() {
                     </EmptyHeader>
                 </Empty>
             ) : (
-                <ul className="divide-y rounded-lg border">
-                    {calls.map((call) => {
-                        const action = call.tool.slice(call.tool.lastIndexOf("_") + 1);
-                        const Icon = ACTION_ICONS[action as keyof typeof ACTION_ICONS] ?? ActivityIcon;
-                        return (
-                            <li key={call.id}>
-                                <Item size="sm" className="rounded-none border-0">
-                                    <ItemMedia variant="icon" className="text-muted-foreground">
-                                        <Icon />
-                                    </ItemMedia>
-                                    <ItemContent className="min-w-0">
-                                        <ItemTitle className="line-clamp-none flex-wrap font-mono">
-                                            {call.tool}
-                                            {call.isError && (
-                                                <span className="ml-2 font-sans text-destructive">Failed</span>
-                                            )}
-                                        </ItemTitle>
-                                        {call.target &&
-                                            (openable.has(call.target) ? (
-                                                <FileLink
-                                                    path={call.target}
-                                                    className="font-mono break-all underline underline-offset-4"
-                                                >
-                                                    {call.target}
-                                                </FileLink>
-                                            ) : (
-                                                <p className="font-mono break-all">{call.target}</p>
-                                            ))}
-                                        <ItemDescription className="line-clamp-none">
-                                            {call.app}, {call.createdAt.toISOString().slice(0, 19).replace("T", " ")}{" "}
-                                            UTC, took {call.durationMs} ms
-                                        </ItemDescription>
-                                    </ItemContent>
-                                </Item>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <ActivityFeed calls={calls} openable={openable} />
             )}
         </div>
     );
