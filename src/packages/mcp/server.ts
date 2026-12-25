@@ -4,11 +4,13 @@ import { trace } from "@opentelemetry/api";
 
 import { TARGET_ATTRIBUTE, targetOf } from "#/packages/activity/span-row";
 import { MAX_MEMORY_BYTES } from "#/packages/memory/memory-store";
+import { BUILT_IN_SKILL, MANIFEST } from "#/packages/skill/skill-path";
 import { listSkillFiles, readManifests, readSkillFile } from "#/packages/skill/skill-store";
 import { FOLDER_ABOUT, MEMORY_FOLDERS, type MemoryCategory } from "#/packages/memory/virtual-path";
 
 import { registerArtifactTools } from "./artifact-tools";
 import { registerMemoryTools } from "./memory-tools";
+import { SERVER_NAME, SERVER_SHORT_NAME } from "./server-name";
 import { createSkillSource, withBuiltInSkill, type SkillStore } from "./skills";
 
 const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
@@ -18,7 +20,7 @@ const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
 
 // Sent to AI clients when they connect. It's advice: anything that must hold is checked in the tools.
 const INSTRUCTIONS = `Long-term memory about the user, kept across conversations.
-This server is memory-harness. The user may call it "mh".
+This server is ${SERVER_NAME}. The user may call it "${SERVER_SHORT_NAME}".
 
 ## Memory
 - Search before asking the user for context or creating a memory. Update an existing one rather than duplicating it.
@@ -33,7 +35,7 @@ ${FOLDER_LIST}
 
 ## Skills
 - Skills are instructions from the user and this server. You can read them but not create or change them.
-- Before saving a session summary, merging or splitting memories, or restoring something deleted, use the memory-harness skill (skill://memory-harness/SKILL.md) if your app supports skills.`;
+- Before saving a session summary, merging or splitting memories, or restoring something deleted, use the ${BUILT_IN_SKILL} skill (skill://${BUILT_IN_SKILL}/${MANIFEST}) if your app supports skills.`;
 
 const skillsOf = (userId: string): SkillStore => ({
     manifests: (name) => readManifests(userId, name),
@@ -44,7 +46,7 @@ const skillsOf = (userId: string): SkillStore => ({
 export function createServer(userId: string) {
     // With a provider registered (telemetry.ts), the SDK records each call for the Activity page.
     const server = new McpServer(
-        { name: "memory-harness", version: "1.0.0" },
+        { name: SERVER_NAME, version: "1.0.0" },
         {
             openTelemetry: true,
             instructions: INSTRUCTIONS,

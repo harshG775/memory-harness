@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import { CopyLine } from "#/components/copy-line";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { cn } from "#/lib/utils";
+import { SERVER_SHORT_NAME } from "#/packages/mcp/server-name";
 
 type Step = { text: ReactNode; copy: string };
 
 const Code = ({ children }: { children: string }) => <code className="font-mono wrap-anywhere">{children}</code>;
 
 const config = (server: Record<string, string>) =>
-    JSON.stringify({ mcpServers: { "memory-harness": server } }, null, 2);
+    JSON.stringify({ mcpServers: { [SERVER_SHORT_NAME]: server } }, null, 2);
 
 function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
     return [
@@ -17,7 +18,7 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
             name: "Claude",
             steps: [
                 {
-                    text: "On claude.ai or the desktop app, open Customize > Connectors, select Add, then Add custom connector, and paste this address.",
+                    text: `On claude.ai or the desktop app, open Customize > Connectors, select Add, then Add custom connector. Name it ${SERVER_SHORT_NAME} and paste this address.`,
                     copy: mcpUrl,
                 },
                 {
@@ -26,7 +27,7 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
                             In Claude Code, run this, then <Code>/mcp</Code> to sign in.
                         </>
                     ),
-                    copy: `claude mcp add --transport http memory-harness ${mcpUrl}`,
+                    copy: `claude mcp add --transport http ${SERVER_SHORT_NAME} ${mcpUrl}`,
                 },
             ],
         },
@@ -34,16 +35,16 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
             name: "ChatGPT",
             steps: [
                 {
-                    text: "On chatgpt.com, open Plugins, select the plus button, then Add custom MCP server. Paste this as the server URL and choose OAuth.",
+                    text: `On chatgpt.com, open Plugins, select the plus button, then Add custom MCP server. Name it ${SERVER_SHORT_NAME}, paste this as the server URL and choose OAuth.`,
                     copy: mcpUrl,
                 },
                 {
                     text: (
                         <>
-                            In Codex, run this, then <Code>codex mcp login memory-harness</Code> to sign in.
+                            In Codex, run this, then <Code>{`codex mcp login ${SERVER_SHORT_NAME}`}</Code> to sign in.
                         </>
                     ),
-                    copy: `codex mcp add memory-harness --url ${mcpUrl}`,
+                    copy: `codex mcp add ${SERVER_SHORT_NAME} --url ${mcpUrl}`,
                 },
             ],
         },
@@ -54,7 +55,7 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
                     text: (
                         <>
                             In Antigravity, add this to <Code>~/.gemini/config/mcp_config.json</Code>. Then run{" "}
-                            <Code>/mcp</Code>, select memory-harness and choose Authenticate.
+                            <Code>/mcp</Code>, select {SERVER_SHORT_NAME} and choose Authenticate.
                         </>
                     ),
                     copy: config({ serverUrl: mcpUrl }),
@@ -78,7 +79,7 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
             name: "VS Code",
             steps: [
                 {
-                    text: "Run MCP: Add Server from the Command Palette, choose HTTP, paste this address and sign in.",
+                    text: `Run MCP: Add Server from the Command Palette, choose HTTP, paste this address, name it ${SERVER_SHORT_NAME} and sign in.`,
                     copy: mcpUrl,
                 },
             ],
@@ -87,7 +88,7 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
             name: "Other",
             steps: [
                 {
-                    text: "Add this address as a remote MCP server, connector, plugin or extension, whichever your app calls it. Then sign in.",
+                    text: `Add this address as a remote MCP server, connector, plugin or extension, whichever your app calls it. If it asks for a name, use ${SERVER_SHORT_NAME}. Then sign in.`,
                     copy: mcpUrl,
                 },
             ],

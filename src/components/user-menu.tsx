@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDown, LogOut, Plug } from "lucide-react";
+import { Activity, ChevronsUpDown, LogOut, Plug, Trash2 } from "lucide-react";
 
 import { ThemeToggle } from "#/components/theme-toggle";
 import {
@@ -9,13 +9,15 @@ import {
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
+    DropdownMenuShortcut,
     DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "#/components/ui/sidebar";
 import { signOut } from "#/packages/auth/auth.functions";
 
-export function UserMenu({ name, email }: { name: string; email: string }) {
+export function UserMenu({ name, email, binCount }: { name: string; email: string; binCount: number }) {
     const { setOpenMobile } = useSidebar();
+    const closeOnMobile = () => setOpenMobile(false);
 
     async function handleSignOut() {
         await signOut();
@@ -38,9 +40,22 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
                             <DropdownMenuLabel className="truncate">{email}</DropdownMenuLabel>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem render={<Link to="/dashboard/apps" />} onClick={() => setOpenMobile(false)}>
+                        <DropdownMenuItem render={<Link to="/dashboard/apps" />} onClick={closeOnMobile}>
                             <Plug />
                             Connected apps
+                        </DropdownMenuItem>
+                        <DropdownMenuItem render={<Link to="/dashboard/activity" />} onClick={closeOnMobile}>
+                            <Activity />
+                            Activity
+                        </DropdownMenuItem>
+                        <DropdownMenuItem render={<Link to="/dashboard/bin" />} onClick={closeOnMobile}>
+                            <Trash2 />
+                            Recycle bin
+                            {binCount > 0 && (
+                                <DropdownMenuShortcut className="tracking-normal tabular-nums">
+                                    {binCount}
+                                </DropdownMenuShortcut>
+                            )}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>

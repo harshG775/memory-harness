@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Activity, File, FileText, House, Plus, Trash2, Upload, Wrench } from "lucide-react";
+import { File, FileText, House, Plus, Upload, Wrench } from "lucide-react";
 
 import { ARTIFACT_KINDS, kindOf, type ArtifactKind } from "#/components/artifact-kinds";
 import { FileLink } from "#/components/file-link";
@@ -15,7 +15,6 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
-    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
@@ -117,16 +116,6 @@ export function AppSidebar({ user, memories, artifacts, skills }: Props) {
                             >
                                 <House />
                                 <span>Overview</span>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                className={ITEM}
-                                isActive={pathname === "/dashboard/activity"}
-                                render={<Link to="/dashboard/activity" onClick={closeOnMobile} />}
-                            >
-                                <Activity />
-                                <span>Activity</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>
@@ -277,22 +266,8 @@ export function AppSidebar({ user, memories, artifacts, skills }: Props) {
                     </SidebarMenu>
                 </SidebarGroup>
             </SidebarContent>
-            {/* The bin stays in view at the bottom, however long the folders get. */}
             <SidebarFooter className="border-t">
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            className={ITEM}
-                            isActive={pathname === "/dashboard/bin"}
-                            render={<Link to="/dashboard/bin" onClick={closeOnMobile} />}
-                        >
-                            <Trash2 />
-                            <span>Recycle bin</span>
-                        </SidebarMenuButton>
-                        {binCount > 0 && <SidebarMenuBadge className="top-1.5!">{binCount}</SidebarMenuBadge>}
-                    </SidebarMenuItem>
-                </SidebarMenu>
-                <UserMenu name={user.name} email={user.email} />
+                <UserMenu name={user.name} email={user.email} binCount={binCount} />
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>
