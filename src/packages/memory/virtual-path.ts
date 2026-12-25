@@ -18,6 +18,16 @@ export const MEMORY_FOLDERS = Object.entries(MEMORY_TREE).flatMap(([type, catego
     categories.map((category) => `${type}/${category}`),
 ) as MemoryFolder[];
 
+// What goes in each folder. Shown on the dashboard and sent to AI clients. "You" is the user.
+export const FOLDER_ABOUT: Record<MemoryCategory, string> = {
+    you: "Facts about you and how you like things done.",
+    people: "People you know and what matters about them.",
+    topics: "Subjects you keep coming back to.",
+    areas: "Projects and responsibilities that are still going.",
+    sessions: "What happened and what was decided in past conversations.",
+    skills: "Steps to repeat a task the way you want it done.",
+};
+
 // <type>/<category>/<kebab-case-name>.md, or a folder's _meta.md
 const PATTERN = new RegExp(`^(${MEMORY_FOLDERS.join("|")})/(_meta|[a-z0-9]+(-[a-z0-9]+)*)\\.md$`);
 
