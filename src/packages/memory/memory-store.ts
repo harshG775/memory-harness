@@ -39,6 +39,15 @@ export function listAllMemories(userId: string, folder?: MemoryFolder) {
     });
 }
 
+// Deleted ones are left out: a skill in the bin must not be followed.
+export function readSkillMemories(userId: string) {
+    return db.query.memory.findMany({
+        columns: { path: true, content: true },
+        where: { userId, path: { like: "procedural/skills/%" }, deletedAt: { isNull: true } },
+        orderBy: { path: "asc" },
+    });
+}
+
 type MemoryWrite = { path: MemoryPath; content: string; ifVersion: "new" | number };
 
 export async function writeMemory(userId: string, { path, content, ifVersion }: MemoryWrite) {

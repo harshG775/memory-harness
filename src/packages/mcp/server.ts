@@ -1,12 +1,14 @@
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
+import { SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import { trace } from "@opentelemetry/api";
 
 import { TARGET_ATTRIBUTE, targetOf } from "#/packages/activity/span-row";
-import { MAX_MEMORY_BYTES } from "#/packages/memory/memory-store";
+import { MAX_MEMORY_BYTES, readSkillMemories } from "#/packages/memory/memory-store";
 import { FOLDER_ABOUT, MEMORY_FOLDERS, type MemoryCategory } from "#/packages/memory/virtual-path";
 
 import { registerArtifactTools } from "./artifact-tools";
 import { registerMemoryTools } from "./memory-tools";
+import { createSkillSource } from "./skills";
 
 const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
     const category = folder.slice(folder.indexOf("/") + 1) as MemoryCategory;
@@ -17,6 +19,8 @@ const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
 const INSTRUCTIONS = `Long-term memory about the user, kept across conversations.
 Search before asking the user for context or creating a memory. Update an existing one rather than duplicating it.
 Save lasting facts, not routine chat. Each memory is at most ${MAX_MEMORY_BYTES} bytes.
+A file you make for the user (a page, document, diagram or code) is an artifact, not a memory: use artifact_write.
+Each memory in procedural/skills is also offered as a skill. Give it a frontmatter \`description\` saying when to use it.
 
 Folders ("you" below means the user):
 ${FOLDER_LIST}`;
@@ -25,7 +29,11 @@ export function createServer(userId: string) {
     // With a provider registered (telemetry.ts), the SDK records each call for the Activity page.
     const server = new McpServer(
         { name: "memory-harness", version: "1.0.0" },
-        { openTelemetry: true, instructions: INSTRUCTIONS },
+        {
+            openTelemetry: true,
+            instructions: INSTRUCTIONS,
+            extensions: [new SkillsExtension({ source: createSkillSource(() => readSkillMemories(userId)) })],
+        },
     );
 
     // The SDK doesn't record arguments, so note which file or search each call is about.
