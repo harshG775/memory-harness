@@ -4,7 +4,6 @@ import { z } from "zod";
 export const MEMORY_TREE = {
     semantic: ["you", "people", "topics", "areas"],
     episodic: ["sessions"],
-    procedural: ["skills"],
 } as const;
 
 type Tree = typeof MEMORY_TREE;
@@ -25,7 +24,6 @@ export const FOLDER_ABOUT: Record<MemoryCategory, string> = {
     topics: "Subjects you keep coming back to.",
     areas: "Projects and responsibilities that are still going.",
     sessions: "What happened and what was decided in past conversations.",
-    skills: "Steps to repeat a task the way you want it done.",
 };
 
 // <type>/<category>/<kebab-case-name>.md, or a folder's _meta.md

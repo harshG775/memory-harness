@@ -3,12 +3,13 @@ import { SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import { trace } from "@opentelemetry/api";
 
 import { TARGET_ATTRIBUTE, targetOf } from "#/packages/activity/span-row";
-import { MAX_MEMORY_BYTES, readSkillMemories } from "#/packages/memory/memory-store";
+import { MAX_MEMORY_BYTES } from "#/packages/memory/memory-store";
+import { listSkillFiles, readManifests, readSkillFile } from "#/packages/skill/skill-store";
 import { FOLDER_ABOUT, MEMORY_FOLDERS, type MemoryCategory } from "#/packages/memory/virtual-path";
 
 import { registerArtifactTools } from "./artifact-tools";
 import { registerMemoryTools } from "./memory-tools";
-import { createSkillSource } from "./skills";
+import { createSkillSource, type SkillStore } from "./skills";
 
 const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
     const category = folder.slice(folder.indexOf("/") + 1) as MemoryCategory;
@@ -20,10 +21,17 @@ const INSTRUCTIONS = `Long-term memory about the user, kept across conversations
 Search before asking the user for context or creating a memory. Update an existing one rather than duplicating it.
 Save lasting facts, not routine chat. Each memory is at most ${MAX_MEMORY_BYTES} bytes.
 A file you make for the user (a page, document, diagram or code) is an artifact, not a memory: use artifact_write.
-Each memory in procedural/skills is also offered as a skill. Give it a frontmatter \`description\` saying when to use it.
+Name a session in episodic/sessions by date: YYYY-MM-DD-topic.md.
+Skills are instructions the user adds. You can read them but not create or change them.
 
 Folders ("you" below means the user):
 ${FOLDER_LIST}`;
+
+const skillsOf = (userId: string): SkillStore => ({
+    manifests: (name) => readManifests(userId, name),
+    files: (name) => listSkillFiles(userId, name),
+    read: (path) => readSkillFile(userId, path),
+});
 
 export function createServer(userId: string) {
     // With a provider registered (telemetry.ts), the SDK records each call for the Activity page.
@@ -32,7 +40,7 @@ export function createServer(userId: string) {
         {
             openTelemetry: true,
             instructions: INSTRUCTIONS,
-            extensions: [new SkillsExtension({ source: createSkillSource(() => readSkillMemories(userId)) })],
+            extensions: [new SkillsExtension({ source: createSkillSource(skillsOf(userId)) })],
         },
     );
 

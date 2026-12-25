@@ -2,17 +2,35 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createSkillSource, toSkillMd } from "./skills";
+import { createSkillSource } from "./skills";
 
-const source = createSkillSource(async () => [
-    { path: "procedural/skills/release.md", content: "# Cut a release\n\n1. Tag it.\n" },
-    {
-        path: "procedural/skills/review.md",
-        content: "---\nname: other\ndescription: >\n  Review a change.\n---\nRead it.",
-    },
-    { path: "procedural/skills/broken.md", content: "---\ndescription: [\n---\n" },
-    { path: "procedural/skills/_meta.md", content: "About this folder" },
-]);
+const encode = (text: string) => new TextEncoder().encode(text);
+const DIGEST = `sha256:${"0".repeat(64)}`;
+
+const MANIFEST = "---\nname: release\ndescription: >\n  Cut a release.\n---\n# Release\n";
+const IMAGE = new Uint8Array([0xff, 0xd8, 0x00, 0x10]);
+
+const FILES: Record<string, Uint8Array> = {
+    "skills/broken/SKILL.md": encode("no frontmatter"),
+    // An upload that didn't finish: SKILL.md is sent last.
+    "skills/half-uploaded/notes.md": encode("notes"),
+    "skills/release/SKILL.md": encode(MANIFEST),
+    "skills/release/assets/logo.jpg": IMAGE,
+    "skills/release/references/checks.md": encode("# Checks\n"),
+};
+
+const source = createSkillSource({
+    manifests: async (name) =>
+        Object.entries(FILES).flatMap(([path, content]) => {
+            const [, skill, file] = path.split("/");
+            return file === "SKILL.md" && (!name || skill === name) ? [{ name: skill!, content }] : [];
+        }),
+    files: async (name) =>
+        Object.entries(FILES)
+            .filter(([path]) => !name || path.startsWith(`skills/${name}/`))
+            .map(([path, content]) => ({ path, sizeBytes: content.length, digest: DIGEST })),
+    read: async (path) => FILES[path],
+});
 
 // Calls the server the way a client would, over HTTP.
 async function call(method: string, params: object = {}) {
@@ -27,22 +45,34 @@ async function call(method: string, params: object = {}) {
         }),
     );
     const text = await response.text();
-    return JSON.parse(text.slice(text.indexOf("{"))) as { result: any };
+    return JSON.parse(text.slice(text.indexOf("{"))) as { result?: any; error?: unknown };
 }
 
 describe("skills", () => {
-    it("lists each readable skill, named after its file", async () => {
+    it("lists each complete skill with all of its files", async () => {
         const { result } = await call("skills/list");
-        expect(result.skills.map((skill: any) => skill.frontmatter)).toMatchObject([
-            { name: "release", description: "Cut a release" },
-            { name: "review", description: "Review a change.\n" },
+        expect(result.skills.map((skill: any) => skill.frontmatter.name)).toEqual(["release"]);
+        expect(result.skills[0].resources.map((resource: any) => resource.uri)).toEqual([
+            "skill://release/SKILL.md",
+            "skill://release/assets/logo.jpg",
+            "skill://release/references/checks.md",
         ]);
     });
 
-    it("serves the SKILL.md of a listed skill", async () => {
-        const { result } = await call("resources/read", { uri: "skill://release/SKILL.md" });
-        expect(result.contents[0].text).toBe(
-            toSkillMd({ path: "procedural/skills/release.md", content: "# Cut a release\n\n1. Tag it.\n" }),
-        );
+    it("serves text files as text and others as bytes", async () => {
+        const manifest = await call("resources/read", { uri: "skill://release/SKILL.md" });
+        expect(manifest.result.contents[0].text).toBe(MANIFEST);
+
+        const image = await call("resources/read", { uri: "skill://release/assets/logo.jpg" });
+        expect(image.result.contents[0]).toMatchObject({
+            mimeType: "image/jpeg",
+            blob: btoa(String.fromCharCode(...IMAGE)),
+        });
+    });
+
+    it("serves nothing from an unfinished upload", async () => {
+        const { result, error } = await call("resources/read", { uri: "skill://half-uploaded/notes.md" });
+        expect(result).toBeUndefined();
+        expect(error).toBeDefined();
     });
 });

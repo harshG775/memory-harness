@@ -54,7 +54,7 @@ const SAMPLE_PATHS = [
     { type: "semantic", path: "semantic/you/preferences.md" },
     { type: "semantic", path: "semantic/areas/launch.md" },
     { type: "episodic", path: "episodic/sessions/database-move.md" },
-    { type: "procedural", path: "procedural/skills/release.md" },
+    { type: "episodic", path: "episodic/sessions/first-release.md" },
 ];
 
 const SAFEGUARDS = [

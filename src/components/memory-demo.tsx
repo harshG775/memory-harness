@@ -37,17 +37,6 @@ const EXAMPLES: Example[] = [
         asked: "Why did we drop Postgres?",
         answer: "Its cold starts were slow, so you moved to D1.",
     },
-    {
-        type: "procedural",
-        said: "Remember how we just shipped that.",
-        savedAs: "Saved as a skill (procedural memory)",
-        path: "procedural/skills/release.md",
-        title: "# Release",
-        kept: ["1. Run the tests", "2. Bump the version"],
-        added: "3. Tag it, then deploy",
-        asked: "Ship this one.",
-        answer: "Tests first, then the version bump, tag and deploy.",
-    },
 ];
 
 // One thing you say, the file it becomes, and another client using that file later.

@@ -55,6 +55,7 @@
         "cn": "^0.5.2",
         "codemirror": "^6.0.2",
         "drizzle-orm": "1.0.0-rc.6",
+        "fflate": "^0.8.4",
         "input-otp": "^1.5.0",
         "lucide-react": "^1.96.0",
         "mermaid": "^13.0.0",

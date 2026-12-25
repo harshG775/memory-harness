@@ -6,7 +6,7 @@ describe("memory path", () => {
     it("accepts a known folder with a kebab-case name or _meta", () => {
         expect(isMemoryPath("semantic/you/preferences.md")).toBe(true);
         expect(isMemoryPath("episodic/sessions/_meta.md")).toBe(true);
-        expect(memoryPathSchema.parse("procedural/skills/code-review.md")).toBe("procedural/skills/code-review.md");
+        expect(memoryPathSchema.parse("semantic/topics/code-review.md")).toBe("semantic/topics/code-review.md");
     });
 
     it("rejects everything else", () => {
@@ -16,6 +16,7 @@ describe("memory path", () => {
             "semantic/areas/My Note.md",
             "semantic/areas/sub/a.md",
             "semantic/areas/a.txt",
+            "procedural/skills/a.md", // skills have their own storage
             "semantic/areas/../you/a.md",
         ]) {
             expect(isMemoryPath(path), path).toBe(false);

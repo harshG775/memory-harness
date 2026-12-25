@@ -1,4 +1,4 @@
-import { Briefcase, Hash, MessagesSquare, UserRound, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Briefcase, Hash, MessagesSquare, UserRound, Users, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { FOLDER_ABOUT, type MemoryCategory } from "#/packages/memory/virtual-path";
@@ -37,12 +37,6 @@ export const FOLDERS: Record<MemoryCategory, Folder> = {
         title: "Sessions",
         icon: MessagesSquare,
         about: FOLDER_ABOUT.sessions,
-        prompt: "save a summary of this conversation to episodic/sessions/today.md",
-    },
-    skills: {
-        title: "Skills",
-        icon: Wrench,
-        about: FOLDER_ABOUT.skills,
-        prompt: "save the steps we just followed to procedural/skills/my-task.md",
+        prompt: "save a summary of this conversation to episodic/sessions/YYYY-MM-DD-topic.md",
     },
 };
