@@ -20,7 +20,17 @@ export const openMemory = createServerFn({ method: "GET" })
     .validator(z.object({ path: memoryPathSchema }))
     .handler(async ({ data }) => (await readMemory(await requireUserId(), data.path)) ?? null);
 
-// Changes a memory that exists. The dashboard doesn't create them.
+export const createMemory = createServerFn({ method: "POST" })
+    .validator(z.object({ path: memoryPathSchema, content: z.string().min(1) }))
+    .handler(async ({ data: { path, content } }) => {
+        const userId = await requireUserId();
+        // Said plainly, because the store's own message is written for AI clients.
+        if (await readMemory(userId, path)) return { isTaken: true as const };
+        await writeMemory(userId, { path, content, ifVersion: "new" });
+        return { isTaken: false as const };
+    });
+
+// Changes a memory that exists.
 export const saveMemory = createServerFn({ method: "POST" })
     .validator(z.object({ path: memoryPathSchema, content: z.string().min(1), version: z.number().int().positive() }))
     .handler(async ({ data: { path, content, version } }) => {

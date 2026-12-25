@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
-import { isMemoryPath, memoryPathSchema, nameOf } from "./virtual-path";
+import { isMemoryPath, memoryPathSchema, nameOf, toFileName } from "./virtual-path";
 
 describe("memory path", () => {
     it("accepts a known folder with a kebab-case name or _meta", () => {
@@ -24,6 +24,12 @@ describe("memory path", () => {
 
     it("takes the name from the path", () => {
         expect(nameOf("semantic/areas/anchor.md")).toBe("anchor");
+    });
+
+    it("makes a file name from a typed title", () => {
+        expect(toFileName("  My Project (v2)! ")).toBe("my-project-v2");
+        expect(toFileName("!!!")).toBe("");
+        expect(isMemoryPath(`semantic/areas/${toFileName("A -- b")}.md`)).toBe(true);
     });
 
     it("still converts to JSON Schema for MCP clients", () => {

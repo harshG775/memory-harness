@@ -26,6 +26,13 @@ export const isMemoryPath = (path: string): path is MemoryPath => PATTERN.test(p
 // The file name without ".md". There is no name column, so it can't disagree with the path.
 export const nameOf = (path: MemoryPath) => path.slice(path.lastIndexOf("/") + 1, -".md".length);
 
+// "My project!" -> "my-project". Empty if nothing usable is left.
+export const toFileName = (title: string) =>
+    title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
 // For MCP input schemas and server functions. The message tells an AI client how to fix a bad path.
 export const memoryPathSchema = z
     .string()

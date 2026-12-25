@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ARTIFACT_KINDS, kindOf, type ArtifactKind } from "#/components/artifact-kinds";
 import { Logo } from "#/components/logo";
 import { FOLDERS, toneOf } from "#/components/memory-folders";
+import { NewMemory } from "#/components/new-memory";
 import {
     Sidebar,
     SidebarContent,
@@ -90,6 +91,7 @@ export function AppSidebar({ user, memories, artifacts }: Props) {
                 <SidebarSeparator />
                 <SidebarGroup>
                     <SidebarGroupLabel className={SECTION}>Memory</SidebarGroupLabel>
+                    <NewMemory onCreated={closeOnMobile} />
                     {Object.entries(MEMORY_TREE).map(([type, categories]) => {
                         const isOpen = !closed.includes(type);
                         return (
