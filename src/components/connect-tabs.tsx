@@ -43,7 +43,7 @@ function clients(mcpUrl: string): { name: string; steps: Step[] }[] {
                             In Claude Code, run this, then <Code>/mcp</Code> to sign in.
                         </>
                     ),
-                    copy: `claude mcp add --transport http ${SERVER_SHORT_NAME} ${mcpUrl}`,
+                    copy: `claude mcp add --scope user --transport http ${SERVER_SHORT_NAME} ${mcpUrl}`,
                 },
                 addInstructions(
                     <>

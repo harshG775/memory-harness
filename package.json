@@ -10,7 +10,10 @@
         "generate-routes": "vp build",
         "build": "vp build",
         "preview": "vp preview",
-        "deploy": "pnpm run build && wrangler deploy"
+        "deploy": "pnpm run build && wrangler deploy",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate:local": "wrangler d1 migrations apply memory-harness-v1 --local",
+        "db:migrate:remote": "wrangler d1 migrations apply memory-harness-v1 --remote"
     },
     "dependencies": {
         "@base-ui/react": "^1.10.0",
