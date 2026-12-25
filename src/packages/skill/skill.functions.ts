@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireUserId } from "#/packages/auth/require-user-id";
 
 import { manifestEntry } from "./skill-entry";
-import { isSkillFile, skillContent, skillNameSchema, skillPath } from "./skill-path";
+import { isSkillFile, skillContent, skillNameSchema, skillPath, uploadNameSchema } from "./skill-path";
 import { deleteSkill, listSkillFiles, putSkillFile, readManifests, readSkillFile } from "./skill-store";
 
 const nameInput = z.object({ name: skillNameSchema });
@@ -54,7 +54,7 @@ function formData(data: unknown) {
 export const startSkillUpload = createServerFn({ method: "POST" })
     .validator((data: unknown) => {
         const form = formData(data);
-        return { name: skillNameSchema.parse(form.get("name")), content: formFile(form) };
+        return { name: uploadNameSchema.parse(form.get("name")), content: formFile(form) };
     })
     .handler(async ({ data: { name, content } }) => {
         const userId = await requireUserId();
@@ -68,7 +68,7 @@ export const uploadSkillFile = createServerFn({ method: "POST" })
     .validator((data: unknown) => {
         const form = formData(data);
         const file = z.string().refine(isSkillFile, "Not a usable file name.").parse(form.get("file"));
-        return { name: skillNameSchema.parse(form.get("name")), file, content: formFile(form) };
+        return { name: uploadNameSchema.parse(form.get("name")), file, content: formFile(form) };
     })
     .handler(async ({ data: { name, file, content } }) => {
         const userId = await requireUserId();

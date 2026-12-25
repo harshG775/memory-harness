@@ -14,6 +14,14 @@ export const skillNameSchema = z
     .max(64, "A skill name can be at most 64 characters.")
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "A skill name uses lowercase letters, numbers and single hyphens.");
 
+// The server's own skill, served to every user. No upload can take its name.
+export const BUILT_IN_SKILL = "memory-harness";
+
+export const uploadNameSchema = skillNameSchema.refine(
+    (name) => name !== BUILT_IN_SKILL,
+    `${BUILT_IN_SKILL} is a built-in skill. Use another name.`,
+);
+
 // A file inside a skill. No "." or ".." segment, so it can't point outside the skill.
 export const isSkillFile = (file: string) =>
     file.length <= 255 &&

@@ -27,6 +27,7 @@ describe("planning a skill upload", () => {
         await expect(planSkills([file("a/notes.md")])).rejects.toThrow("No SKILL.md");
         await expect(planSkills([file("a/SKILL.md", "# no frontmatter")])).rejects.toThrow("has no name");
         await expect(planSkills([manifest("a/SKILL.md", "My Skill")])).rejects.toThrow("lowercase");
+        await expect(planSkills([manifest("a/SKILL.md", "memory-harness")])).rejects.toThrow("built-in");
         await expect(planSkills([manifest("a/SKILL.md", "a"), file("a/my notes.md")])).rejects.toThrow("file names");
         const big = file("a/big.bin", "x".repeat(1_000_001));
         await expect(planSkills([manifest("a/SKILL.md", "a"), big])).rejects.toThrow("over the limit");

@@ -9,7 +9,7 @@ import { FOLDER_ABOUT, MEMORY_FOLDERS, type MemoryCategory } from "#/packages/me
 
 import { registerArtifactTools } from "./artifact-tools";
 import { registerMemoryTools } from "./memory-tools";
-import { createSkillSource, type SkillStore } from "./skills";
+import { createSkillSource, withBuiltInSkill, type SkillStore } from "./skills";
 
 const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
     const category = folder.slice(folder.indexOf("/") + 1) as MemoryCategory;
@@ -18,14 +18,22 @@ const FOLDER_LIST = MEMORY_FOLDERS.map((folder) => {
 
 // Sent to AI clients when they connect. It's advice: anything that must hold is checked in the tools.
 const INSTRUCTIONS = `Long-term memory about the user, kept across conversations.
-Search before asking the user for context or creating a memory. Update an existing one rather than duplicating it.
-Save lasting facts, not routine chat. Each memory is at most ${MAX_MEMORY_BYTES} bytes.
-A file you make for the user (a page, document, diagram or code) is an artifact, not a memory: use artifact_write.
-Name a session in episodic/sessions by date: YYYY-MM-DD-topic.md.
-Skills are instructions the user adds. You can read them but not create or change them.
+This server is memory-harness. The user may call it "mh".
+
+## Memory
+- Search before asking the user for context or creating a memory. Update an existing one rather than duplicating it.
+- Save lasting facts, not routine chat. Each memory is at most ${MAX_MEMORY_BYTES} bytes.
+- Name a session in episodic/sessions by date: YYYY-MM-DD-topic.md.
 
 Folders ("you" below means the user):
-${FOLDER_LIST}`;
+${FOLDER_LIST}
+
+## Artifacts
+- A file you make for the user (a page, document, diagram or code) is an artifact, not a memory: use artifact_write.
+
+## Skills
+- Skills are instructions from the user and this server. You can read them but not create or change them.
+- Before saving a session summary, merging or splitting memories, or restoring something deleted, use the memory-harness skill (skill://memory-harness/SKILL.md) if your app supports skills.`;
 
 const skillsOf = (userId: string): SkillStore => ({
     manifests: (name) => readManifests(userId, name),
@@ -40,7 +48,7 @@ export function createServer(userId: string) {
         {
             openTelemetry: true,
             instructions: INSTRUCTIONS,
-            extensions: [new SkillsExtension({ source: createSkillSource(skillsOf(userId)) })],
+            extensions: [new SkillsExtension({ source: createSkillSource(withBuiltInSkill(skillsOf(userId))) })],
         },
     );
 

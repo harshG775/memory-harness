@@ -15,7 +15,7 @@ import { cn } from "#/lib/utils";
 import { splitFrontmatter } from "#/packages/memory/frontmatter";
 import { toFileName } from "#/packages/memory/virtual-path";
 import { skillMd } from "#/packages/skill/plan-upload";
-import { isSkillFile, MANIFEST } from "#/packages/skill/skill-path";
+import { BUILT_IN_SKILL, isSkillFile, MANIFEST } from "#/packages/skill/skill-path";
 
 export const Route = createFileRoute("/_authed/dashboard/new-skill")({
     // The editors only run in the browser.
@@ -59,11 +59,13 @@ function NewSkill() {
 
     const missing = !name
         ? "Name the skill."
-        : isTaken
-          ? `You already have a skill called ${name}.`
-          : !description.trim()
-            ? "Describe when to use it."
-            : undefined;
+        : name === BUILT_IN_SKILL
+          ? `${name} is a built-in skill. Use another name.`
+          : isTaken
+            ? `You already have a skill called ${name}.`
+            : !description.trim()
+              ? "Describe when to use it."
+              : undefined;
 
     function open(file: string) {
         setSelected(file);

@@ -6,7 +6,7 @@ import {
     MAX_SKILL_BYTES,
     MAX_SKILL_FILE_BYTES,
     MAX_SKILL_FILES,
-    skillNameSchema,
+    uploadNameSchema,
 } from "./skill-path";
 
 // Folders and files that are never part of a skill.
@@ -34,7 +34,7 @@ async function planSkill(root: string, picked: Picked[]): Promise<SkillPlan> {
     const { frontmatter } = splitFrontmatter(await manifest.text());
     const written = /^name:[ \t]*["']?([^"'\r\n#]*)/m.exec(frontmatter)?.[1]?.trim();
     if (!written) throw new Error(`A ${MANIFEST} has no name. It needs "name" and "description" in its frontmatter.`);
-    const name = skillNameSchema.safeParse(written);
+    const name = uploadNameSchema.safeParse(written);
     if (!name.success) throw new Error(`${written}: ${name.error.issues[0]!.message}`);
 
     for (const { file, content } of files) {
