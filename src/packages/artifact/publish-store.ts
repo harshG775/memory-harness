@@ -18,12 +18,13 @@ export async function readPublication(userId: string, path: ArtifactPath) {
     const found = await liveArtifact(userId, path);
     if (!found) return undefined;
     return db.query.publishedArtifact.findFirst({
-        columns: { id: true, publishedVersion: true },
+        columns: { id: true, publishedVersion: true, embedDomains: true },
         where: { artifactId: found.id, userId },
     });
 }
 
-// Copies the artifact as it is now. Publishing again keeps the link and replaces what it shows.
+// Copies the artifact as it is now. Publishing again keeps the link and the embed domains, and replaces
+// what it shows.
 // Returns false when the file is no longer at `version`.
 export async function publish(userId: string, path: ArtifactPath, version: number) {
     const found = await liveArtifact(userId, path);
@@ -42,6 +43,15 @@ export async function publish(userId: string, path: ArtifactPath, version: numbe
     return true;
 }
 
+export async function saveEmbedDomains(userId: string, path: ArtifactPath, embedDomains: string[]) {
+    const found = await liveArtifact(userId, path);
+    if (!found) return;
+    await db
+        .update(publishedArtifact)
+        .set({ embedDomains })
+        .where(and(eq(publishedArtifact.artifactId, found.id), eq(publishedArtifact.userId, userId)));
+}
+
 export async function unpublish(userId: string, path: ArtifactPath) {
     const found = await liveArtifact(userId, path);
     if (!found) return;
@@ -57,6 +67,7 @@ export async function readPublished(id: string) {
             title: publishedArtifact.title,
             mimeType: publishedArtifact.mimeType,
             content: publishedArtifact.content,
+            embedDomains: publishedArtifact.embedDomains,
         })
         .from(publishedArtifact)
         .innerJoin(artifact, eq(publishedArtifact.artifactId, artifact.id))

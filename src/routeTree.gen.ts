@@ -28,6 +28,7 @@ import { Route as PublicArtifactsIdRouteImport } from './routes/public.artifacts
 import { Route as AuthedDashboardTypeCategoryRouteImport } from './routes/_authed/dashboard/$type.$category'
 import { Route as AuthedDashboardArtifactsKindRouteImport } from './routes/_authed/dashboard/artifacts.$kind'
 import { Route as AuthedDashboardFilesSplatRouteImport } from './routes/_authed/dashboard/files.$'
+import { Route as PublicArtifactsIdEmbedRouteImport } from './routes/public.artifacts.$id_.embed'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -125,6 +126,11 @@ const AuthedDashboardFilesSplatRoute =
     path: '/files/$',
     getParentRoute: () => AuthedDashboardRouteRoute,
   } as any)
+const PublicArtifactsIdEmbedRoute = PublicArtifactsIdEmbedRouteImport.update({
+  id: '/public/artifacts/$id_/embed',
+  path: '/public/artifacts/$id/embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
   '/dashboard/files/$': typeof AuthedDashboardFilesSplatRoute
+  '/public/artifacts/$id/embed': typeof PublicArtifactsIdEmbedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
   '/dashboard/files/$': typeof AuthedDashboardFilesSplatRoute
+  '/public/artifacts/$id/embed': typeof PublicArtifactsIdEmbedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/_authed/dashboard/$type/$category': typeof AuthedDashboardTypeCategoryRoute
   '/_authed/dashboard/artifacts/$kind': typeof AuthedDashboardArtifactsKindRoute
   '/_authed/dashboard/files/$': typeof AuthedDashboardFilesSplatRoute
+  '/public/artifacts/$id_/embed': typeof PublicArtifactsIdEmbedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/dashboard/$type/$category'
     | '/dashboard/artifacts/$kind'
     | '/dashboard/files/$'
+    | '/public/artifacts/$id/embed'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/dashboard/$type/$category'
     | '/dashboard/artifacts/$kind'
     | '/dashboard/files/$'
+    | '/public/artifacts/$id/embed'
   id:
     | '__root__'
     | '/'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/_authed/dashboard/$type/$category'
     | '/_authed/dashboard/artifacts/$kind'
     | '/_authed/dashboard/files/$'
+    | '/public/artifacts/$id_/embed'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -255,6 +267,7 @@ export interface RootRouteChildren {
   ApiActivityRoute: typeof ApiActivityRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   PublicArtifactsIdRoute: typeof PublicArtifactsIdRoute
+  PublicArtifactsIdEmbedRoute: typeof PublicArtifactsIdEmbedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardFilesSplatRouteImport
       parentRoute: typeof AuthedDashboardRouteRoute
     }
+    '/public/artifacts/$id_/embed': {
+      id: '/public/artifacts/$id_/embed'
+      path: '/public/artifacts/$id/embed'
+      fullPath: '/public/artifacts/$id/embed'
+      preLoaderRoute: typeof PublicArtifactsIdEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -455,6 +475,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiActivityRoute: ApiActivityRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   PublicArtifactsIdRoute: PublicArtifactsIdRoute,
+  PublicArtifactsIdEmbedRoute: PublicArtifactsIdEmbedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

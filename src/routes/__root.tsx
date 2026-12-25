@@ -19,6 +19,8 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+    // No other site may put a page in a frame. The embed page sets its own rule.
+    headers: () => ({ "Content-Security-Policy": "frame-ancestors 'none'" }),
     head: () => ({
         meta: [
             {

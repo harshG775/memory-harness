@@ -1,11 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Download } from "lucide-react";
-import { Suspense, useRef } from "react";
 
-import { kindOf } from "#/components/artifact-kinds";
-import { ArtifactPreview, isPreviewKind } from "#/components/canvas/artifact-preview";
 import { download } from "#/components/download";
-import { MarkdownEditor } from "#/components/lazy-editors";
+import { PublishedContent } from "#/components/published-content";
 import { Button } from "#/components/ui/button";
 import { openPublished } from "#/packages/artifact/artifact.functions";
 
@@ -28,12 +25,8 @@ export const Route = createFileRoute("/public/artifacts/$id")({
     component: PublishedPage,
 });
 
-const ignore = () => {};
-
 function PublishedPage() {
     const { title, mimeType, content } = Route.useLoaderData();
-    const writeRef = useRef<() => string | undefined>(null);
-    const kind = kindOf(mimeType);
 
     return (
         <div className="@container flex min-h-svh flex-col">
@@ -50,25 +43,7 @@ function PublishedPage() {
                 </Button>
             </header>
             <main className="flex flex-1 flex-col p-4">
-                {kind === "markdown" ? (
-                    <div className="mx-auto w-full max-w-208 sm:px-6">
-                        <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
-                            <MarkdownEditor
-                                content={content.replaceAll("\r\n", "\n")}
-                                label={title}
-                                readOnly
-                                hasToolbar={false}
-                                onEdit={ignore}
-                                onChange={ignore}
-                                writeRef={writeRef}
-                            />
-                        </Suspense>
-                    </div>
-                ) : isPreviewKind(kind) ? (
-                    <ArtifactPreview kind={kind} text={content} title={title} />
-                ) : (
-                    <pre className="overflow-x-auto rounded-xl bg-muted/50 p-4 font-stored text-sm">{content}</pre>
-                )}
+                <PublishedContent title={title} mimeType={mimeType} content={content} />
             </main>
         </div>
     );

@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { requireUserId } from "#/packages/auth/require-user-id";
 
+import { isDomain, MAX_DOMAINS } from "#/packages/canvas/embed";
+
 import { artifactPathSchema } from "./artifact-path";
 import {
     deleteArtifact,
@@ -12,7 +14,7 @@ import {
     restoreArtifact,
     writeArtifact,
 } from "./artifact-store";
-import { publish, readPublication, readPublished, unpublish } from "./publish-store";
+import { publish, readPublication, readPublished, saveEmbedDomains, unpublish } from "./publish-store";
 
 // Includes the recycle bin: rows with `deletedAt` set.
 export const listSavedArtifacts = createServerFn({ method: "GET" }).handler(async () =>
@@ -45,6 +47,12 @@ export const unpublishArtifact = createServerFn({ method: "POST" })
     .validator(z.object({ path: artifactPathSchema }))
     .handler(async ({ data }) => {
         await unpublish(await requireUserId(), data.path);
+    });
+
+export const setEmbedDomains = createServerFn({ method: "POST" })
+    .validator(z.object({ path: artifactPathSchema, domains: z.array(z.string().refine(isDomain)).max(MAX_DOMAINS) }))
+    .handler(async ({ data }) => {
+        await saveEmbedDomains(await requireUserId(), data.path, data.domains);
     });
 
 // Public: no sign-in. The long random id is what grants access.

@@ -29,7 +29,8 @@ export const publishedArtifact = sqliteTable(
         publishedVersion: integer("published_version").notNull(),
         title: text("title").notNull(),
         mimeType: text("mime_type").$type<ArtifactMimeType>().notNull(),
-        // Keep last, as in `artifact`.
+        // The sites that may show it in a frame. Empty means none.
+        embedDomains: text("embed_domains", { mode: "json" }).$type<string[]>().default([]).notNull(),
         content: text("content").notNull(),
     },
     (table) => [uniqueIndex("published_artifact_artifactId_uidx").on(table.artifactId)],

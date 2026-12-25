@@ -1,7 +1,8 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { Globe } from "lucide-react";
+import { Code, Globe } from "lucide-react";
 import { useState } from "react";
 
+import { EmbedSettings } from "#/components/canvas/embed-settings";
 import { CopyLine } from "#/components/copy-line";
 import { useReloadFiles } from "#/components/reload-files";
 import { Button } from "#/components/ui/button";
@@ -30,6 +31,7 @@ export function PublishButton({ path, version, isDirty }: PublishButtonProps) {
     const { data: publication, isPending } = useQuery(publicationQuery(path));
     const [isOpen, setIsOpen] = useState(false);
     const [isWorking, setIsWorking] = useState(false);
+    const [isEmbedding, setIsEmbedding] = useState(false);
     const [error, setError] = useState<string>();
     const isOutdated = publication && publication.publishedVersion !== version;
 
@@ -54,45 +56,72 @@ export function PublishButton({ path, version, isDirty }: PublishButtonProps) {
                 <Globe />
                 {publication ? "Published" : "Publish"}
             </Button>
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <Dialog
+                open={isOpen}
+                onOpenChange={(next) => {
+                    setIsOpen(next);
+                    setIsEmbedding(false);
+                }}
+            >
                 <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>{publication ? "Published" : "Publish this file"}</DialogTitle>
-                        <DialogDescription>
-                            Anyone with the link can view the published version, without signing in. They can't edit it.
-                            Don't publish anything private.
-                        </DialogDescription>
-                    </DialogHeader>
-                    {publication && (
-                        <CopyLine key={publication.id} text={`${location.origin}/public/artifacts/${publication.id}`} />
-                    )}
-                    {isOutdated && (
-                        <p>The file changed since you published it. The link still shows the old version.</p>
-                    )}
-                    {isDirty && <p className="text-muted-foreground">Save your changes first to publish them.</p>}
-                    <FieldError>{error}</FieldError>
-                    <DialogFooter>
-                        {publication ? (
-                            <>
+                    {isEmbedding && publication ? (
+                        <EmbedSettings path={path} publication={publication} onBack={() => setIsEmbedding(false)} />
+                    ) : (
+                        <>
+                            <DialogHeader>
+                                <DialogTitle>{publication ? "Published" : "Publish this file"}</DialogTitle>
+                                <DialogDescription>
+                                    Anyone with the link can view the published version, without signing in. They can't
+                                    edit it. Don't publish anything private.
+                                </DialogDescription>
+                            </DialogHeader>
+                            {publication && (
+                                <CopyLine
+                                    key={publication.id}
+                                    text={`${location.origin}/public/artifacts/${publication.id}`}
+                                />
+                            )}
+                            {publication && (
                                 <Button
-                                    variant="destructive"
-                                    disabled={isWorking}
-                                    onClick={() => run(() => unpublishArtifact({ data: { path } }))}
+                                    variant="outline"
+                                    className="justify-self-start"
+                                    onClick={() => setIsEmbedding(true)}
                                 >
-                                    Unpublish
+                                    <Code />
+                                    Get embed code
                                 </Button>
-                                {isOutdated && (
+                            )}
+                            {isOutdated && (
+                                <p>The file changed since you published it. The link still shows the old version.</p>
+                            )}
+                            {isDirty && (
+                                <p className="text-muted-foreground">Save your changes first to publish them.</p>
+                            )}
+                            <FieldError>{error}</FieldError>
+                            <DialogFooter>
+                                {publication ? (
+                                    <>
+                                        <Button
+                                            variant="destructive"
+                                            disabled={isWorking}
+                                            onClick={() => run(() => unpublishArtifact({ data: { path } }))}
+                                        >
+                                            Unpublish
+                                        </Button>
+                                        {isOutdated && (
+                                            <Button disabled={isWorking || isDirty} onClick={publish}>
+                                                Update
+                                            </Button>
+                                        )}
+                                    </>
+                                ) : (
                                     <Button disabled={isWorking || isDirty} onClick={publish}>
-                                        Update
+                                        {isWorking ? "Publishing..." : "Publish"}
                                     </Button>
                                 )}
-                            </>
-                        ) : (
-                            <Button disabled={isWorking || isDirty} onClick={publish}>
-                                {isWorking ? "Publishing..." : "Publish"}
-                            </Button>
-                        )}
-                    </DialogFooter>
+                            </DialogFooter>
+                        </>
+                    )}
                 </DialogContent>
             </Dialog>
         </>

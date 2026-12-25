@@ -1,0 +1,1 @@
+ALTER TABLE `published_artifact` ADD `embed_domains` text DEFAULT '[]' NOT NULL;
