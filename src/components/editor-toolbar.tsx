@@ -38,7 +38,14 @@ import { Separator } from "#/components/ui/separator";
 export type EditorAction = (ctx: Ctx) => unknown;
 
 // `name` is the mark or block that shows the button as pressed. Pressing it again runs `off`.
-type Format = { name: string; label: string; Icon: LucideIcon; on: EditorAction; off: EditorAction };
+type Format = {
+    name: string;
+    label: string;
+    Icon: LucideIcon;
+    on: EditorAction;
+    off: EditorAction;
+    isDisabled?: boolean;
+};
 
 // A command has no key until an editor is running, so the key is read when the button is pressed.
 function command<T>(plugin: $Command<T>, payload?: T): EditorAction {
@@ -98,10 +105,11 @@ const BLOCK_FORMATS: Format[] = [
 
 type EditorToolbarProps = {
     active: ReadonlySet<string>;
+    hasSelection: boolean;
     run: (action: EditorAction) => void;
 };
 
-export function EditorToolbar({ active, run }: EditorToolbarProps) {
+export function EditorToolbar({ active, hasSelection, run }: EditorToolbarProps) {
     const [isAddingLink, setIsAddingLink] = useState(false);
     const isLink = active.has("link");
 
@@ -113,7 +121,7 @@ export function EditorToolbar({ active, run }: EditorToolbarProps) {
         setIsAddingLink(false);
     }
 
-    function button({ name, label, Icon, on, off }: Format) {
+    function button({ name, label, Icon, on, off, isDisabled }: Format) {
         const isActive = active.has(name);
         return (
             <Button
@@ -123,6 +131,7 @@ export function EditorToolbar({ active, run }: EditorToolbarProps) {
                 aria-label={label}
                 aria-pressed={isActive}
                 title={label}
+                disabled={isDisabled}
                 // Keeps the text selected while the button is pressed.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => run(isActive ? off : on)}
@@ -136,7 +145,7 @@ export function EditorToolbar({ active, run }: EditorToolbarProps) {
         <div
             role="toolbar"
             aria-label="Formatting"
-            className="flex w-max max-w-[min(23rem,85vw)] flex-wrap items-center gap-0.5 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
+            className="flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg"
         >
             {isAddingLink ? (
                 <form className="flex items-center gap-1" onSubmit={addLink}>
@@ -160,6 +169,8 @@ export function EditorToolbar({ active, run }: EditorToolbarProps) {
                         Icon: Link,
                         on: () => setIsAddingLink(true),
                         off: command(toggleLinkCommand),
+                        // A link needs text to sit on.
+                        isDisabled: !hasSelection,
                     })}
                     <Separator orientation="vertical" className="mx-1 h-5 self-center" />
                     {BLOCK_FORMATS.map(button)}

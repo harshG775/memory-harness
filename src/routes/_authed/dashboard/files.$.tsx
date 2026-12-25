@@ -1,8 +1,9 @@
 import { createFileRoute, notFound, useBlocker, useRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Code, FileText } from "lucide-react";
+import { ChevronDown, Code, Eye, Pencil } from "lucide-react";
 import { lazy, Suspense, useRef, useState, type KeyboardEvent } from "react";
 
+import { PageActions } from "#/components/page-actions";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -14,8 +15,14 @@ import {
     AlertDialogTitle,
 } from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
 import { FieldError } from "#/components/ui/field";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { Textarea } from "#/components/ui/textarea";
 import { openArtifact, saveArtifact } from "#/packages/artifact/artifact.functions";
 import { isArtifactPath } from "#/packages/artifact/artifact-path";
@@ -42,6 +49,9 @@ export const Route = createFileRoute("/_authed/dashboard/files/$")({
 
 type OpenFile = ReturnType<typeof Route.useLoaderData>;
 
+// The document sits in a reading column in the middle of the page.
+const COLUMN = "mx-auto flex w-full max-w-208 flex-1 flex-col gap-4 py-2 sm:px-6";
+
 function FilePage() {
     const file = Route.useLoaderData();
     // Only memories and Markdown artifacts can be edited. The rest is shown as text and never run.
@@ -50,10 +60,44 @@ function FilePage() {
     if (isMarkdown) return <MarkdownFile key={file.path} file={file} />;
 
     return (
-        <div className="space-y-3">
+        <div className={COLUMN}>
             <p className="text-sm text-muted-foreground">Read only. This file is shown as text and never run.</p>
-            <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-stored text-sm">{file.content}</pre>
+            <pre className="overflow-x-auto rounded-xl bg-muted/50 p-4 font-stored text-sm">{file.content}</pre>
         </div>
+    );
+}
+
+// The ways to look at a Markdown file.
+const VIEWS = {
+    editing: { label: "Editing", about: "Change the document directly", Icon: Pencil },
+    viewing: { label: "Viewing", about: "Read without changing it", Icon: Eye },
+    markdown: { label: "Markdown", about: "Edit the source text", Icon: Code },
+};
+type View = keyof typeof VIEWS;
+
+function ViewMenu({ view, onChange }: { view: View; onChange: (view: View) => void }) {
+    const { label, Icon } = VIEWS[view];
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="secondary" size="sm" aria-label={`View: ${label}`} />}>
+                <Icon />
+                <span className="max-sm:hidden">{label}</span>
+                <ChevronDown />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuRadioGroup value={view} onValueChange={onChange}>
+                    {Object.entries(VIEWS).map(([value, option]) => (
+                        <DropdownMenuRadioItem key={value} value={value} closeOnClick className="items-start gap-3">
+                            <option.Icon className="mt-0.5" />
+                            <span>
+                                <span className="block">{option.label}</span>
+                                <span className="block text-muted-foreground">{option.about}</span>
+                            </span>
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -65,6 +109,7 @@ const toLf = (text: string) => text.replaceAll("\r\n", "\n");
 
 function MarkdownFile({ file }: { file: OpenFile }) {
     const router = useRouter();
+    const [view, setView] = useState<View>("editing");
     const [draft, setDraft] = useState<Draft>();
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState<string>();
@@ -150,28 +195,20 @@ function MarkdownFile({ file }: { file: OpenFile }) {
     }
 
     return (
-        <Tabs defaultValue="document" className="gap-4" onKeyDown={saveOnShortcut}>
-            {/* Stays in view, so Save is in reach anywhere in a long file. */}
-            <div className="sticky top-0 z-10 -mx-6 flex flex-wrap items-center justify-between gap-2 bg-background px-6 py-2">
-                <TabsList aria-label="View">
-                    <TabsTrigger value="document">
-                        <FileText />
-                        Document
-                    </TabsTrigger>
-                    <TabsTrigger value="markdown">
-                        <Code />
-                        Markdown
-                    </TabsTrigger>
-                </TabsList>
-                <div className="ml-auto flex gap-2">
-                    <Button variant="outline" disabled={(!draft && !isEdited) || isSaving} onClick={cancel}>
-                        Cancel
-                    </Button>
-                    <Button disabled={!canSave} onClick={save}>
-                        {isSaving ? "Saving..." : "Save"}
-                    </Button>
-                </div>
-            </div>
+        <div className={COLUMN} onKeyDown={saveOnShortcut}>
+            <PageActions>
+                {(draft || isEdited) && (
+                    <>
+                        <Button variant="ghost" size="sm" disabled={isSaving} onClick={cancel}>
+                            Cancel
+                        </Button>
+                        <Button size="sm" disabled={!canSave} onClick={save}>
+                            {isSaving ? "Saving..." : "Save"}
+                        </Button>
+                    </>
+                )}
+                <ViewMenu view={view} onChange={setView} />
+            </PageActions>
 
             <p role="status" className="text-sm text-muted-foreground">
                 Version {file.version}, updated {file.updatedAt.toISOString().slice(0, 16).replace("T", " ")} UTC
@@ -180,28 +217,27 @@ function MarkdownFile({ file }: { file: OpenFile }) {
             </p>
             <FieldError>{error}</FieldError>
 
-            <TabsContent value="document" className="text-base">
+            {view === "markdown" ? (
+                <Textarea
+                    aria-label={`Markdown of ${file.path}`}
+                    className="min-h-[60svh] resize-none rounded-none border-0 bg-transparent p-0 font-stored leading-7 focus-visible:ring-0 md:text-sm dark:bg-transparent"
+                    value={text}
+                    readOnly={isSaving}
+                    onChange={(event) => change(event.target.value)}
+                />
+            ) : (
                 <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
                     <MarkdownEditor
                         content={text}
                         label={`Contents of ${file.path}`}
-                        readOnly={isSaving}
+                        readOnly={isSaving || view === "viewing"}
+                        hasToolbar={view === "editing"}
                         onEdit={edit}
                         onChange={change}
                         writeRef={writeRef}
                     />
                 </Suspense>
-            </TabsContent>
-
-            <TabsContent value="markdown">
-                <Textarea
-                    aria-label={`Markdown of ${file.path}`}
-                    className="max-h-[65svh] min-h-64 font-stored md:text-sm"
-                    value={text}
-                    readOnly={isSaving}
-                    onChange={(event) => change(event.target.value)}
-                />
-            </TabsContent>
+            )}
 
             <AlertDialog open={blocker.status === "blocked"} onOpenChange={(isOpen) => !isOpen && blocker.reset?.()}>
                 <AlertDialogContent>
@@ -217,6 +253,6 @@ function MarkdownFile({ file }: { file: OpenFile }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </Tabs>
+        </div>
     );
 }
