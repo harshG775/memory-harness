@@ -1,211 +1,111 @@
-Welcome to your new TanStack Start app!
+# memory-harness
 
-# Getting Started
+One long-term memory for every AI app that supports [MCP](https://modelcontextprotocol.io). Tell one assistant, and the others remember. Also called **mh**.
 
-To run this application:
+It runs on Cloudflare Workers. Your assistants save memories as markdown files, and you can read, edit and delete them in the dashboard.
+
+![The Activity page: calls from connected apps, grouped into a timeline](docs/screenshots/activity.png)
+
+_The screenshots show a made-up user with sample data._
+
+## What it does
+
+- **Memory in folders.** `semantic/you`, `semantic/people`, `semantic/topics`, `semantic/areas` and `episodic/sessions`.
+- **Search by meaning.** An assistant finds a note even when it asks in different words.
+- **No silent overwrites.** Every file has a version, so a client with an old copy has to read it again before saving.
+- **Recycle bin.** Deleted memories and files can be restored until you delete them forever.
+- **Artifacts.** Pages, documents and code your assistant made, with previews and public links.
+- **Skills.** Instructions you write or upload. Apps can read them but not change them.
+- **Activity.** A live timeline of what each app did over the last 7 days, without file contents.
+- **Connected apps.** See every app with access and remove any of them.
+
+### Overview
+
+![The overview page: recently saved files and setup steps for each app](docs/screenshots/overview.png)
+
+### A memory
+
+![A memory file open in the editor](docs/screenshots/memory.png)
+
+A memory is plain markdown, up to 16,000 bytes. This one is saved at `semantic/areas/recipe-box.md`:
+
+```markdown
+# Recipe Box
+
+A web app for saving and scaling family recipes.
+
+## Stack
+
+- TanStack Start on Cloudflare Workers
+- D1 for recipes, R2 for photos
+
+## Decisions
+
+- Quantities are stored in grams and converted for display.
+- Sign-in uses one-time email codes, not passwords.
+```
+
+### An artifact
+
+![An HTML artifact shown in the preview](docs/screenshots/artifact.png)
+
+## Connect an app
+
+Add your server's `/mcp` address to any app that supports remote MCP servers, then sign in and allow access. In Claude Code:
 
 ```bash
-pnpm install
-pnpm dev
+claude mcp add --scope user --transport http mh https://<your-worker>/mcp
 ```
 
-# Building For Production
+Then run `/mcp` to sign in. The dashboard's overview page has the steps for Claude, ChatGPT, Gemini, Cursor and VS Code, plus instructions to paste so the app knows when to use your memory.
 
-To build this application for production:
+### Tools
+
+| Area      | Tools                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| Memory    | `memory_write`, `memory_read`, `memory_list`, `memory_search`, `memory_delete`, `memory_restore` |
+| Artifacts | `artifact_write`, `artifact_read`, `artifact_list`, `artifact_delete`, `artifact_restore`        |
+| Health    | `ping`                                                                                           |
+
+## Run it locally
+
+You need [Vite+](https://viteplus.dev) (`vp`) and a Cloudflare account. Workers AI and Vectorize have no local version, so local development uses the ones in your account.
 
 ```bash
-pnpm build
+vp install
+vp exec wrangler login
+vp exec wrangler vectorize create memory-harness --dimensions=1024 --metric=cosine
+cp .env.example .env   # then set BETTER_AUTH_SECRET to a long random string
+vp run db:migrate:local
+vp run dev
 ```
 
-## Styling
+Open <http://localhost:3000> and create an account. Email sending isn't set up yet, so the verification code is printed in the server log.
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+Run the checks with:
 
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Deploy to Cloudflare Workers
-
-This project uses the Cloudflare Vite plugin (configured in `vite.config.ts`) and `wrangler.jsonc`:
-
-1. Install Wrangler: `npm install -g wrangler`
-2. Authenticate: `wrangler login`
-3. Deploy: `npx wrangler deploy`
-
-For production env vars, run `wrangler secret put MY_VAR` for each secret listed in `.env.example`. Public (non-secret) vars go in `wrangler.jsonc` under `vars`.
-
-KV, D1, R2, and Durable Object bindings are configured in `wrangler.jsonc` — see https://developers.cloudflare.com/workers/wrangler/configuration/.
-
-## T3Env
-
-- You can use T3Env to add type safety to your environment variables.
-- Add Environment variables to the `src/env.mjs` file.
-- Use the environment variables in your code.
-
-### Usage
-
-```ts
-import { env } from "#/env";
-
-console.log(env.VITE_APP_TITLE);
+```bash
+vp check
+vp test
 ```
 
-## Themer
+## Deploy
 
-`src/integrations/themer/provider.tsx` connects `@lonik/themer` to the root document. Use `useTheme` from `@lonik/themer` to read the current theme or switch between `light`, `dark`, and `system`.
+The first time:
 
-The existing header toggle uses the provider. The storage adapter preserves the scaffold's `theme` preference, including its `auto` value for system mode, and listens for changes from other tabs.
+1. Create the database with `vp exec wrangler d1 create memory-harness-v1`, and put its id in `wrangler.jsonc`.
+2. Create the Vectorize index, as above.
+3. Set `SERVER_URL` in `wrangler.jsonc` to your Worker's address.
+4. Set the secret with `vp exec wrangler secret put BETTER_AUTH_SECRET`.
 
-## Routing
+Then, every time:
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
+```bash
+vp run db:migrate:remote && vp run deploy
 ```
 
-Then anywhere in your JSX you can use it like so:
+Until email sending is set up, verification codes on a deployed Worker appear only in its logs.
 
-```tsx
-<Link to="/about">About</Link>
-```
+## Built with
 
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-
-export const Route = createRootRoute({
-    head: () => ({
-        meta: [
-            { charSet: "utf-8" },
-            { name: "viewport", content: "width=device-width, initial-scale=1" },
-            { title: "My App" },
-        ],
-    }),
-    shellComponent: ({ children }) => (
-        <html lang="en">
-            <head>
-                <HeadContent />
-            </head>
-            <body>
-                <header>
-                    <nav>
-                        <Link to="/">Home</Link>
-                        <Link to="/about">About</Link>
-                    </nav>
-                </header>
-                {children}
-                <Scripts />
-            </body>
-        </html>
-    ),
-});
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from "@tanstack/react-start";
-
-const getServerTime = createServerFn({
-    method: "GET",
-}).handler(async () => {
-    return new Date().toISOString();
-});
-
-// Use in a component
-function MyComponent() {
-    const [time, setTime] = useState("");
-
-    useEffect(() => {
-        getServerTime().then(setTime);
-    }, []);
-
-    return <div>Server time: {time}</div>;
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from "@tanstack/react-router";
-import { json } from "@tanstack/react-start";
-
-export const Route = createFileRoute("/api/hello")({
-    server: {
-        handlers: {
-            GET: () => json({ message: "Hello, World!" }),
-        },
-    },
-});
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from "@tanstack/react-router";
-
-export const Route = createFileRoute("/people")({
-    loader: async () => {
-        const response = await fetch("https://swapi.dev/api/people");
-        return response.json();
-    },
-    component: PeopleComponent,
-});
-
-function PeopleComponent() {
-    const data = Route.useLoaderData();
-    return (
-        <ul>
-            {data.results.map((person) => (
-                <li key={person.name}>{person.name}</li>
-            ))}
-        </ul>
-    );
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+[TanStack Start](https://tanstack.com/start), Cloudflare Workers, D1, Vectorize and Workers AI, [Drizzle](https://orm.drizzle.team), [Better Auth](https://www.better-auth.com), Tailwind CSS and the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk).
