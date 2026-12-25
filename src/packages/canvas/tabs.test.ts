@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { canvasReducer, EMPTY_CANVAS, parseSavedCanvas, type CanvasAction } from "./tabs";
+import { canvasReducer, EMPTY_CANVAS, parseSavedCanvas, tabLabels, type CanvasAction } from "./tabs";
 
 const run = (...actions: CanvasAction[]) => actions.reduce(canvasReducer, EMPTY_CANVAS);
 const open = (path: string): CanvasAction => ({ type: "open", path });
@@ -22,11 +22,18 @@ describe("canvasReducer", () => {
         expect(run(open("a"), { type: "close", path: "a" })).toEqual({ tabs: [], active: null, isOpen: false });
     });
 
-    it("keeps only one tab on close others", () => {
-        expect(run(open("a"), open("b"), { type: "closeOthers", path: "a" })).toMatchObject({
-            tabs: ["a"],
-            active: "a",
-        });
+    it("closes several at once, and hides when none are left", () => {
+        const three = [open("a"), open("b"), open("c")];
+        expect(run(...three, { type: "closeMany", paths: ["a", "b"] })).toMatchObject({ tabs: ["c"], active: "c" });
+        expect(run(...three, { type: "closeMany", paths: ["c"] }).active).toBe("a");
+        expect(run(...three, { type: "closeMany", paths: ["a", "b", "c"] })).toEqual(EMPTY_CANVAS);
+    });
+});
+
+describe("tabLabels", () => {
+    it("adds the folder only to names that are open twice", () => {
+        const labels = tabLabels(["artifacts/test/notes.md", "artifacts/canvas/notes.md", "artifacts/canvas/a.svg"]);
+        expect(labels.map((label) => label.folder)).toEqual(["test", "canvas", undefined]);
     });
 });
 

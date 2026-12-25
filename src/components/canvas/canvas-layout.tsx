@@ -9,16 +9,16 @@ import { Button } from "#/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "#/components/ui/resizable";
 import { useIsDesktop } from "#/hooks/use-is-desktop";
 
-// Shows or hides the canvas.
+// Brings the canvas back. While it shows, its own hide button is the one to use.
 export function CanvasToggle() {
     const { state, dispatch } = useCanvas();
+    if (state.isOpen) return null;
     return (
         <Button
             variant="ghost"
             size="sm"
-            aria-pressed={state.isOpen}
-            aria-label={`Canvas, ${state.tabs.length} open`}
-            onClick={() => dispatch({ type: state.isOpen ? "hide" : "show" })}
+            aria-label={`Show canvas, ${state.tabs.length} open`}
+            onClick={() => dispatch({ type: "show" })}
         >
             <PanelRight />
             {state.tabs.length > 0 && <span className="tabular-nums">{state.tabs.length}</span>}
