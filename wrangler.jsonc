@@ -4,7 +4,7 @@
     "compatibility_date": "2025-09-02",
     "compatibility_flags": ["nodejs_compat"],
     "main": "@tanstack/react-start/server-entry",
-    "vars": {},
+    "vars": { "SERVER_URL": "https://memory-harness.hgaur491.workers.dev" },
     "observability": {
         "logs": {
             "enabled": true,
@@ -13,8 +13,8 @@
     "d1_databases": [
         {
             "binding": "DB",
-            "database_name": "",
-            "database_id": "",
+            "database_name": "memory-harness-v1",
+            "database_id": "8c3e9d65-6c1e-4f52-ad39-e02ec5960d15",
             "migrations_dir": "drizzle",
             "migrations_pattern": "drizzle/*/migration.sql",
         },
@@ -26,7 +26,7 @@
     "vectorize": [
         {
             "binding": "VECTORIZE",
-            "index_name": "vectorize",
+            "index_name": "memory-harness",
             "remote": true,
         },
     ],
