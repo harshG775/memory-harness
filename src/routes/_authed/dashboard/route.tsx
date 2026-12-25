@@ -2,6 +2,8 @@ import { createFileRoute, Outlet, useLocation, useParams } from "@tanstack/react
 import { useState } from "react";
 
 import { AppSidebar } from "#/components/app-sidebar";
+import { CanvasLayout, CanvasToggle } from "#/components/canvas/canvas-layout";
+import { CanvasProvider } from "#/components/canvas/canvas-provider";
 import { PageActionsSlot } from "#/components/page-actions";
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from "#/components/ui/sidebar";
 import { listSavedArtifacts } from "#/packages/artifact/artifact.functions";
@@ -36,29 +38,39 @@ function DashboardLayout() {
     const pathname = useLocation({ select: (location) => location.pathname });
 
     const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
+    // The files a reference or the canvas can open.
+    const paths = new Set([...memories, ...artifacts].flatMap((row) => (row.deletedAt ? [] : [row.path])));
 
     return (
-        <SidebarProvider>
-            <AppSidebar user={user} memories={memories} artifacts={artifacts} />
-            <SidebarInset>
-                <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b bg-background px-6 py-2">
-                    <HeaderTrigger />
-                    {type || kind || file ? (
-                        <h1 className="min-w-0 font-mono font-medium break-all">
-                            {file ?? (kind ? "artifacts/" : `${type}/${category}/`)}
-                        </h1>
-                    ) : (
-                        <h1 className="font-medium">{PAGE_TITLES[pathname] ?? "Overview"}</h1>
-                    )}
-                    <div ref={setActionsSlot} className="ml-auto flex shrink-0 items-center gap-2" />
-                </header>
-                {/* A file fills the height, so its toolbar rests at the bottom. */}
-                <div className={cn("p-6", file && "flex flex-1 flex-col")}>
-                    <PageActionsSlot value={actionsSlot}>
-                        <Outlet />
-                    </PageActionsSlot>
-                </div>
-            </SidebarInset>
+        <SidebarProvider className="h-svh overflow-hidden">
+            <CanvasProvider userId={user.id} paths={paths}>
+                <AppSidebar user={user} memories={memories} artifacts={artifacts} />
+                <CanvasLayout>
+                    {/* The page scrolls by itself, so the canvas beside it stays put. */}
+                    <SidebarInset className="h-svh min-w-0 overflow-y-auto" data-scroll-restoration-id="page">
+                        <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b bg-background px-6 py-2">
+                            <HeaderTrigger />
+                            {type || kind || file ? (
+                                <h1 className="min-w-0 font-mono font-medium break-all">
+                                    {file ?? (kind ? "artifacts/" : `${type}/${category}/`)}
+                                </h1>
+                            ) : (
+                                <h1 className="font-medium">{PAGE_TITLES[pathname] ?? "Overview"}</h1>
+                            )}
+                            <div className="ml-auto flex items-center gap-1">
+                                <div ref={setActionsSlot} className="flex flex-wrap items-center justify-end gap-1" />
+                                <CanvasToggle />
+                            </div>
+                        </header>
+                        {/* A file fills the height, so its toolbar rests at the bottom. */}
+                        <div className={cn("p-6", file && "flex flex-1 flex-col")}>
+                            <PageActionsSlot value={actionsSlot}>
+                                <Outlet />
+                            </PageActionsSlot>
+                        </div>
+                    </SidebarInset>
+                </CanvasLayout>
+            </CanvasProvider>
         </SidebarProvider>
     );
 }

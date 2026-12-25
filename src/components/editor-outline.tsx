@@ -8,7 +8,7 @@ const MARK_WIDTHS = ["w-4", "w-3", "w-2"];
 // Marks in the left margin, one per heading. Pointing at them shows the headings.
 export function EditorOutline({ headings, onSelect }: { headings: Heading[]; onSelect: (pos: number) => void }) {
     return (
-        <nav aria-label="Outline" className="sticky top-1/3 z-10 hidden h-0 xl:block">
+        <nav aria-label="Outline" className="sticky top-1/3 z-10 hidden h-0 @5xl:block">
             <ul className="group absolute top-0 -left-12 flex max-h-[55svh] flex-col overflow-y-auto rounded-lg border border-transparent p-1 hover:w-64 hover:border-border hover:bg-popover hover:shadow-md focus-within:w-64 focus-within:border-border focus-within:bg-popover focus-within:shadow-md">
                 {headings.map((heading) => (
                     <li key={heading.pos}>

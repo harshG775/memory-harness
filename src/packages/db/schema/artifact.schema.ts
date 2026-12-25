@@ -9,8 +9,9 @@ import { now } from "./columns";
  * Kept apart from `memory` so they are not embedded in Vectorize and do not show up in memory search.
  * Reads and writes are in packages/artifact/artifact-store.ts, the MCP tools in packages/mcp/artifact-tools.ts.
  *
- * - Never render HTML or SVG on the app's own origin (scripts would run as the logged-in user).
- *   Serve it as a download or from a separate domain.
+ * - Never run HTML or SVG as the app's own origin (scripts would run as the logged-in user).
+ *   components/canvas/artifact-preview.tsx shows them in a sandboxed frame or as an image, and no
+ *   route serves the raw content.
  * - For now everything is saved in D1 only, so binary files and anything over 1 MB are refused.
  *
  * Later, if needed, use both: keep text up to 1 MB in `content`, and put binary or larger files in

@@ -19,6 +19,7 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthedConsentRouteImport } from './routes/_authed/consent'
 import { Route as AuthedDashboardRouteRouteImport } from './routes/_authed/dashboard/route'
 import { Route as ApiActivityRouteImport } from './routes/api/activity'
+import { Route as PIdRouteImport } from './routes/p.$id'
 import { Route as AuthedDashboardIndexRouteImport } from './routes/_authed/dashboard/index'
 import { Route as AuthedDashboardActivityRouteImport } from './routes/_authed/dashboard/activity'
 import { Route as AuthedDashboardAppsRouteImport } from './routes/_authed/dashboard/apps'
@@ -76,6 +77,11 @@ const ApiActivityRoute = ApiActivityRouteImport.update({
   path: '/api/activity',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PIdRoute = PIdRouteImport.update({
+  id: '/p/$id',
+  path: '/p/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedDashboardIndexRoute = AuthedDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute
   '/consent': typeof AuthedConsentRoute
   '/api/activity': typeof ApiActivityRoute
+  '/p/$id': typeof PIdRoute
   '/dashboard/activity': typeof AuthedDashboardActivityRoute
   '/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/dashboard/bin': typeof AuthedDashboardBinRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute
   '/consent': typeof AuthedConsentRoute
   '/api/activity': typeof ApiActivityRoute
+  '/p/$id': typeof PIdRoute
   '/dashboard/activity': typeof AuthedDashboardActivityRoute
   '/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/dashboard/bin': typeof AuthedDashboardBinRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/_authed/consent': typeof AuthedConsentRoute
   '/api/activity': typeof ApiActivityRoute
+  '/p/$id': typeof PIdRoute
   '/_authed/dashboard/activity': typeof AuthedDashboardActivityRoute
   '/_authed/dashboard/apps': typeof AuthedDashboardAppsRoute
   '/_authed/dashboard/bin': typeof AuthedDashboardBinRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/consent'
     | '/api/activity'
+    | '/p/$id'
     | '/dashboard/activity'
     | '/dashboard/apps'
     | '/dashboard/bin'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/consent'
     | '/api/activity'
+    | '/p/$id'
     | '/dashboard/activity'
     | '/dashboard/apps'
     | '/dashboard/bin'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-up'
     | '/_authed/consent'
     | '/api/activity'
+    | '/p/$id'
     | '/_authed/dashboard/activity'
     | '/_authed/dashboard/apps'
     | '/_authed/dashboard/bin'
@@ -241,6 +253,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiActivityRoute: typeof ApiActivityRoute
+  PIdRoute: typeof PIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       path: '/api/activity'
       fullPath: '/api/activity'
       preLoaderRoute: typeof ApiActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$id': {
+      id: '/p/$id'
+      path: '/p/$id'
+      fullPath: '/p/$id'
+      preLoaderRoute: typeof PIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/dashboard/': {
@@ -433,6 +453,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiActivityRoute: ApiActivityRoute,
+  PIdRoute: PIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

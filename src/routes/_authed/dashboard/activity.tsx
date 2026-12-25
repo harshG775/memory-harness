@@ -1,7 +1,8 @@
-import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { Activity as ActivityIcon, Eye, List, PenLine, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { FileLink } from "#/components/file-link";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#/components/ui/empty";
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "#/components/ui/item";
 import type { Activity } from "#/packages/activity/activity-store";
@@ -140,13 +141,12 @@ function ActivityPage() {
                                         </ItemTitle>
                                         {call.target &&
                                             (openable.has(call.target) ? (
-                                                <Link
-                                                    to="/dashboard/files/$"
-                                                    params={{ _splat: call.target }}
+                                                <FileLink
+                                                    path={call.target}
                                                     className="font-mono break-all underline underline-offset-4"
                                                 >
                                                     {call.target}
-                                                </Link>
+                                                </FileLink>
                                             ) : (
                                                 <p className="font-mono break-all">{call.target}</p>
                                             ))}

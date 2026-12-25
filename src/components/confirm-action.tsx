@@ -1,4 +1,3 @@
-import { useRouter } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -12,6 +11,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "#/components/ui/alert-dialog";
+import { useReloadFiles } from "#/components/reload-files";
 
 export type ConfirmAction = {
     label: string;
@@ -24,7 +24,7 @@ export type ConfirmAction = {
 
 // Asks before running an action, then reloads the page's data. Render `dialog` and show `error`.
 export function useConfirmAction() {
-    const router = useRouter();
+    const reload = useReloadFiles();
     const [chosen, setChosen] = useState<ConfirmAction>();
     const [isOpen, setIsOpen] = useState(false);
     const [isPending, setIsPending] = useState(false);
@@ -44,7 +44,7 @@ export function useConfirmAction() {
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : "Something went wrong");
         }
-        await router.invalidate();
+        await reload();
         setIsPending(false);
         setIsOpen(false);
     }

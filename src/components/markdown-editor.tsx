@@ -15,12 +15,14 @@ import { commonmark, imageSchema, linkAttr, remarkPreserveEmptyLinePlugin } from
 import { gfm, taskCheckboxPlugin } from "@milkdown/kit/preset/gfm";
 import type { Node } from "@milkdown/kit/prose/model";
 import { Plugin, type EditorState } from "@milkdown/kit/prose/state";
-import type { EditorView } from "@milkdown/kit/prose/view";
+import { Decoration, DecorationSet, type EditorView } from "@milkdown/kit/prose/view";
 import { $prose, getMarkdown } from "@milkdown/kit/utils";
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
 
+import type { References } from "#/components/canvas/canvas-context";
 import { EditorOutline, type Heading } from "#/components/editor-outline";
 import { EditorToolbar, type EditorAction } from "#/components/editor-toolbar";
+import { findReferences } from "#/packages/canvas/references";
 import { splitFrontmatter } from "#/packages/memory/frontmatter";
 
 // AI apps write these files, so the editor never loads anything they point to. HTML in them stays text.
@@ -79,6 +81,26 @@ function headingsOf(doc: Node) {
     return headings;
 }
 
+// Underlines the saved files a document names. It only decorates: the Markdown is untouched.
+function referencesIn(doc: Node, paths: ReadonlySet<string>) {
+    const decorations: Decoration[] = [];
+    const mark = (from: number, to: number, path: string) =>
+        decorations.push(
+            Decoration.inline(from, to, {
+                class: "cursor-pointer underline decoration-dotted underline-offset-4",
+                title: "Open in canvas",
+                "data-ref": path,
+            }),
+        );
+    doc.descendants((node, pos) => {
+        if (!node.text) return;
+        const href = node.marks.find((other) => other.type.name === "link")?.attrs.href;
+        if (paths.has(href)) return void mark(pos, pos + node.nodeSize, href);
+        for (const { from, to, path } of findReferences(node.text, paths)) mark(pos + from, pos + to, path);
+    });
+    return DecorationSet.create(doc, decorations);
+}
+
 const DOCUMENT_CLASSES = [
     "prose prose-app max-w-none wrap-break-word prose-headings:font-said prose-headings:scroll-mt-20",
     "prose-h1:mb-5 prose-h1:border-b prose-h1:pb-3 prose-h1:text-3xl prose-h2:mt-10 prose-h2:border-b prose-h2:pb-2",
@@ -103,11 +125,16 @@ type MarkdownEditorProps = {
     onChange: (content: string) => void;
     // For saving while still in the editor: writes what was typed now, and returns it.
     writeRef: RefObject<(() => string | undefined) | null>;
+    // Saved files that open when their path is clicked.
+    references?: References;
+    // Shown under the document, above the toolbar.
+    footer?: ReactNode;
 };
 
 // Edits a Markdown file as the formatted document. Only the blocks that are changed are written again.
 export function MarkdownEditor(props: MarkdownEditorProps) {
-    const { content, label, readOnly, hasToolbar, onEdit, onChange, writeRef } = props;
+    const { content, label, readOnly, hasToolbar, onEdit, onChange, writeRef, references, footer } = props;
+    const referencesRef = useRef(references);
     const rootRef = useRef<HTMLDivElement>(null);
     const editorRef = useRef<Editor>(null);
     const viewRef = useRef<EditorView>(null);
@@ -136,6 +163,18 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
         view.setProps({});
         if (!readOnly && hadFocusRef.current) view.focus();
     }, [readOnly]);
+
+    // The editor reads the latest paths from the ref, and is told to draw again when they change.
+    useEffect(() => {
+        referencesRef.current = references;
+    });
+    useEffect(() => {
+        viewRef.current?.setProps({});
+    }, [references?.paths]);
+
+    // Text still in the editor is written before it goes away, as when the drawer closes. Declared before
+    // the effect that builds the editor, so this cleanup runs while the editor is still there.
+    useEffect(() => () => void writeRef.current?.(), [writeRef]);
 
     const report = useEffectEvent((next: string) => {
         heldRef.current = next;
@@ -199,6 +238,26 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
                 }),
         );
 
+        const links = $prose(
+            () =>
+                new Plugin({
+                    props: {
+                        decorations: ({ doc }) => referencesIn(doc, referencesRef.current?.paths ?? new Set()),
+                        handleDOMEvents: {
+                            click: (_, event) => {
+                                const isPlain = event.button === 0 && !(event.ctrlKey || event.metaKey);
+                                if (!isPlain || !(event.target instanceof Element)) return false;
+                                const path = event.target.closest("[data-ref]")?.getAttribute("data-ref");
+                                if (!path) return false;
+                                event.preventDefault();
+                                referencesRef.current?.open(path);
+                                return true;
+                            },
+                        },
+                    },
+                }),
+        );
+
         const editor = Editor.make()
             .config((ctx) => {
                 ctx.set(rootCtx, host);
@@ -222,7 +281,8 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
             .use(taskCheckboxPlugin)
             .use(history)
             .use(clipboard)
-            .use(watch);
+            .use(watch)
+            .use(links);
 
         const created = editor.create().then(
             () => {
@@ -269,6 +329,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
                 </p>
             )}
             <div ref={rootRef} className={DOCUMENT_CLASSES} />
+            {footer}
             {hasToolbar && !hasFailed && (
                 <div className="sticky bottom-4 z-10 mt-auto flex justify-center pt-4">
                     <EditorToolbar

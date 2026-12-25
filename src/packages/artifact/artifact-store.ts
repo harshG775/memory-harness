@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 
 import { db } from "#/packages/db";
-import { artifact } from "#/packages/db/schema";
+import { artifact, publishedArtifact } from "#/packages/db/schema";
 
 import { mimeTypeOf, type ArtifactPath } from "./artifact-path";
 
@@ -83,6 +83,8 @@ export async function deleteArtifact(userId: string, { path, ifVersion }: { path
         .where(and(isLive(userId, path), eq(artifact.version, ifVersion)))
         .returning({ id: artifact.id });
     if (!row) throw new Error(`${path} is not at version ${ifVersion}. Read it again before deleting.`);
+    // Deleting a file also takes its public link down. Restoring it doesn't bring the link back.
+    await db.delete(publishedArtifact).where(eq(publishedArtifact.artifactId, row.id));
 }
 
 // The recycle bin can hold several copies of one path, so they are told apart by id.

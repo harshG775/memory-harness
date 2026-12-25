@@ -4,6 +4,8 @@ import { cn } from "cn";
 
 import { Button } from "#/components/ui/button.tsx";
 
+import { usePortalContainer } from "#/components/ui/portal-container";
+
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
     return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
 }
@@ -13,7 +15,7 @@ function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
 }
 
 function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
-    return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />;
+    return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" container={usePortalContainer()} {...props} />;
 }
 
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {

@@ -1,6 +1,7 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 
 import { CopyLine } from "#/components/copy-line";
+import { FileLink } from "#/components/file-link";
 import { FOLDERS } from "#/components/memory-folders";
 import { savedFiles } from "#/components/saved-files";
 import { Item, ItemContent, ItemMedia, ItemTitle } from "#/components/ui/item";
@@ -65,7 +66,7 @@ function Overview() {
             <ul className="divide-y overflow-hidden rounded-lg border">
                 {recent.map((file) => (
                     <li key={file.id}>
-                        <Item size="sm" className="rounded-none border-0" render={<Link {...file.page} />}>
+                        <Item size="sm" className="rounded-none border-0" render={<FileLink path={file.path} />}>
                             <ItemMedia variant="icon" style={file.tone} className="text-(--tone)">
                                 <file.icon />
                             </ItemMedia>

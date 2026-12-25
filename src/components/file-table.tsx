@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
 
 import { useConfirmAction, type ConfirmAction } from "#/components/confirm-action";
+import { FileLink } from "#/components/file-link";
 import { Button } from "#/components/ui/button";
 import {
     DropdownMenu,
@@ -34,13 +34,9 @@ export function FileTable({ dateLabel, rows }: { dateLabel: string; rows: Row[] 
                     {rows.map((row) => (
                         <tr key={row.id}>
                             <td className="py-2 pr-4 font-mono break-all">
-                                <Link
-                                    to="/dashboard/files/$"
-                                    params={{ _splat: row.path }}
-                                    className="underline-offset-4 hover:underline"
-                                >
+                                <FileLink path={row.path} className="underline-offset-4 hover:underline">
                                     {row.name}
-                                </Link>
+                                </FileLink>
                             </td>
                             <td className="py-2 pr-4 whitespace-nowrap">{row.date}</td>
                             <td className="py-2 text-right whitespace-nowrap tabular-nums">{row.sizeBytes} B</td>

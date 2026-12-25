@@ -13,6 +13,8 @@ export function getRouter() {
         routeTree,
         context,
         scrollRestoration: true,
+        // The dashboard page scrolls in its own box, not the window.
+        scrollToTopSelectors: ['[data-scroll-restoration-id="page"]'],
         defaultPreload: "intent",
         defaultPreloadStaleTime: 0,
         defaultErrorComponent: ErrorPage,
