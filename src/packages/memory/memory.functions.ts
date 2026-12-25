@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireUserId } from "#/packages/auth/require-user-id";
 import { db } from "#/packages/db";
 
-import { deleteMemory, purgeMemory, readMemory, restoreMemory, writeMemory } from "./memory-store";
+import { deleteMemory, purgeMemory, readMemory, restoreMemory, searchMemories, writeMemory } from "./memory-store";
 import { memoryPathSchema } from "./virtual-path";
 
 // Includes the recycle bin: rows with `deletedAt` set.
@@ -15,6 +15,14 @@ export const listMemories = createServerFn({ method: "GET" }).handler(async () =
         orderBy: { path: "asc" },
     });
 });
+
+// The memories closest in meaning, for the search page. The recycle bin is left out.
+export const findMemories = createServerFn({ method: "GET" })
+    .validator(z.object({ query: z.string().min(1).max(500) }))
+    .handler(async ({ data: { query } }) => {
+        const found = await searchMemories(await requireUserId(), query, 10);
+        return found.flatMap((result) => ("deletedAt" in result ? [] : [result]));
+    });
 
 export const openMemory = createServerFn({ method: "GET" })
     .validator(z.object({ path: memoryPathSchema }))

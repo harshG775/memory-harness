@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { File, FileText, House, Plus, Upload, Wrench } from "lucide-react";
+import { File, FileText, House, Plus, Search, Upload, Wrench } from "lucide-react";
 
 import { ARTIFACT_KINDS, kindOf, type ArtifactKind } from "#/components/artifact-kinds";
 import { FileLink } from "#/components/file-link";
@@ -116,6 +116,16 @@ export function AppSidebar({ user, memories, artifacts, skills }: Props) {
                             >
                                 <House />
                                 <span>Overview</span>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                className={ITEM}
+                                isActive={pathname === "/dashboard/search"}
+                                render={<Link to="/dashboard/search" onClick={closeOnMobile} />}
+                            >
+                                <Search />
+                                <span>Search</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>

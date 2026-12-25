@@ -24,6 +24,7 @@ const PAGE_TITLES: Record<string, string> = {
     "/dashboard/activity": "Activity",
     "/dashboard/apps": "Connected apps",
     "/dashboard/bin": "Recycle bin",
+    "/dashboard/search": "Search",
     "/dashboard/skills": "Skills",
     "/dashboard/new-memory": "New memory",
     "/dashboard/new-skill": "Create a skill",

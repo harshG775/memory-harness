@@ -25,6 +25,7 @@ import { Route as AuthedDashboardAppsRouteImport } from './routes/_authed/dashbo
 import { Route as AuthedDashboardBinRouteImport } from './routes/_authed/dashboard/bin'
 import { Route as AuthedDashboardNewMemoryRouteImport } from './routes/_authed/dashboard/new-memory'
 import { Route as AuthedDashboardNewSkillRouteImport } from './routes/_authed/dashboard/new-skill'
+import { Route as AuthedDashboardSearchRouteImport } from './routes/_authed/dashboard/search'
 import { Route as AuthedDashboardUploadSkillRouteImport } from './routes/_authed/dashboard/upload-skill'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as PublicArtifactsIdRouteImport } from './routes/public.artifacts.$id'
@@ -114,6 +115,11 @@ const AuthedDashboardNewSkillRoute = AuthedDashboardNewSkillRouteImport.update({
   path: '/new-skill',
   getParentRoute: () => AuthedDashboardRouteRoute,
 } as any)
+const AuthedDashboardSearchRoute = AuthedDashboardSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AuthedDashboardRouteRoute,
+} as any)
 const AuthedDashboardUploadSkillRoute =
   AuthedDashboardUploadSkillRouteImport.update({
     id: '/upload-skill',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/bin': typeof AuthedDashboardBinRoute
   '/dashboard/new-memory': typeof AuthedDashboardNewMemoryRoute
   '/dashboard/new-skill': typeof AuthedDashboardNewSkillRoute
+  '/dashboard/search': typeof AuthedDashboardSearchRoute
   '/dashboard/upload-skill': typeof AuthedDashboardUploadSkillRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/public/artifacts/$id': typeof PublicArtifactsIdRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/dashboard/bin': typeof AuthedDashboardBinRoute
   '/dashboard/new-memory': typeof AuthedDashboardNewMemoryRoute
   '/dashboard/new-skill': typeof AuthedDashboardNewSkillRoute
+  '/dashboard/search': typeof AuthedDashboardSearchRoute
   '/dashboard/upload-skill': typeof AuthedDashboardUploadSkillRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/public/artifacts/$id': typeof PublicArtifactsIdRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/_authed/dashboard/bin': typeof AuthedDashboardBinRoute
   '/_authed/dashboard/new-memory': typeof AuthedDashboardNewMemoryRoute
   '/_authed/dashboard/new-skill': typeof AuthedDashboardNewSkillRoute
+  '/_authed/dashboard/search': typeof AuthedDashboardSearchRoute
   '/_authed/dashboard/upload-skill': typeof AuthedDashboardUploadSkillRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/public/artifacts/$id': typeof PublicArtifactsIdRoute
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/dashboard/bin'
     | '/dashboard/new-memory'
     | '/dashboard/new-skill'
+    | '/dashboard/search'
     | '/dashboard/upload-skill'
     | '/api/auth/$'
     | '/public/artifacts/$id'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/dashboard/bin'
     | '/dashboard/new-memory'
     | '/dashboard/new-skill'
+    | '/dashboard/search'
     | '/dashboard/upload-skill'
     | '/api/auth/$'
     | '/public/artifacts/$id'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/_authed/dashboard/bin'
     | '/_authed/dashboard/new-memory'
     | '/_authed/dashboard/new-skill'
+    | '/_authed/dashboard/search'
     | '/_authed/dashboard/upload-skill'
     | '/api/auth/$'
     | '/public/artifacts/$id'
@@ -448,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardNewSkillRouteImport
       parentRoute: typeof AuthedDashboardRouteRoute
     }
+    '/_authed/dashboard/search': {
+      id: '/_authed/dashboard/search'
+      path: '/search'
+      fullPath: '/dashboard/search'
+      preLoaderRoute: typeof AuthedDashboardSearchRouteImport
+      parentRoute: typeof AuthedDashboardRouteRoute
+    }
     '/_authed/dashboard/upload-skill': {
       id: '/_authed/dashboard/upload-skill'
       path: '/upload-skill'
@@ -534,6 +553,7 @@ interface AuthedDashboardRouteRouteChildren {
   AuthedDashboardBinRoute: typeof AuthedDashboardBinRoute
   AuthedDashboardNewMemoryRoute: typeof AuthedDashboardNewMemoryRoute
   AuthedDashboardNewSkillRoute: typeof AuthedDashboardNewSkillRoute
+  AuthedDashboardSearchRoute: typeof AuthedDashboardSearchRoute
   AuthedDashboardUploadSkillRoute: typeof AuthedDashboardUploadSkillRoute
   AuthedDashboardIndexRoute: typeof AuthedDashboardIndexRoute
   AuthedDashboardTypeCategoryRoute: typeof AuthedDashboardTypeCategoryRoute
@@ -549,6 +569,7 @@ const AuthedDashboardRouteRouteChildren: AuthedDashboardRouteRouteChildren = {
   AuthedDashboardBinRoute: AuthedDashboardBinRoute,
   AuthedDashboardNewMemoryRoute: AuthedDashboardNewMemoryRoute,
   AuthedDashboardNewSkillRoute: AuthedDashboardNewSkillRoute,
+  AuthedDashboardSearchRoute: AuthedDashboardSearchRoute,
   AuthedDashboardUploadSkillRoute: AuthedDashboardUploadSkillRoute,
   AuthedDashboardIndexRoute: AuthedDashboardIndexRoute,
   AuthedDashboardTypeCategoryRoute: AuthedDashboardTypeCategoryRoute,
