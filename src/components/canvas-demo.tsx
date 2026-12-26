@@ -5,6 +5,7 @@ import { iconOf, lookOf } from "#/components/file-icon";
 import { toneOf } from "#/components/memory-folders";
 import { Button } from "#/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { useTicker } from "#/hooks/use-ticker";
 import { cn } from "#/lib/utils";
 import type { ArtifactPath } from "#/packages/artifact/artifact-path";
 
@@ -66,8 +67,16 @@ const FILES: { path: ArtifactPath; view: ReactNode }[] = [
 const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
 // A memory beside the canvas. Clicking a file it names opens that file, as in the dashboard.
+// Until the visitor reaches for it, it turns through the files by itself.
 export function CanvasDemo() {
     const [active, setActive] = useState<string>(PAGE);
+    const [isTaken, setIsTaken] = useState(false);
+    const take = () => setIsTaken(true);
+    const ref = useTicker(
+        3500,
+        () => setActive((now) => FILES[(FILES.findIndex((file) => file.path === now) + 1) % FILES.length].path),
+        isTaken,
+    );
 
     const reference = (path: ArtifactPath) => (
         <Button
@@ -84,7 +93,14 @@ export function CanvasDemo() {
     );
 
     return (
-        <div className="flex flex-col overflow-hidden rounded-2xl border lg:flex-row">
+        <div
+            ref={ref}
+            onPointerEnter={take}
+            onPointerDownCapture={take}
+            onFocusCapture={take}
+            style={toneOf("semantic")}
+            className="flex flex-col overflow-hidden rounded-2xl border border-(--tone)/20 bg-(--tone)/3 lg:flex-row"
+        >
             <div className="space-y-4 p-4 sm:p-5 lg:w-5/12 xl:w-4/12">
                 <h3 className="font-stored text-sm break-all text-semantic">semantic/areas/launch.md</h3>
                 <div className="font-stored space-y-2 text-sm leading-relaxed">

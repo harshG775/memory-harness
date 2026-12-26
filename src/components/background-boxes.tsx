@@ -18,7 +18,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, (a.y - b.y) / SQU
 
 /**
  * Decorative tile field filling its parent. Tiles lift under the pointer, on press and now and then on their own,
- * but never on their own behind a sibling marked `data-quiet`.
+ * but never on their own behind anything marked `data-quiet`.
  */
 export function BackgroundBoxes() {
     const ref = useRef<HTMLCanvasElement>(null);
@@ -157,13 +157,17 @@ export function BackgroundBoxes() {
             context.setTransform(scale, 0, 0, scale, 0, 0);
 
             const box = canvas.getBoundingClientRect();
-            const text = area.querySelector("[data-quiet]")?.getBoundingClientRect();
+            const quietAreas = Array.from(area.querySelectorAll("[data-quiet]"), (node) =>
+                node.getBoundingClientRect(),
+            );
             const isQuiet = (x: number, y: number) =>
-                !!text &&
-                x > text.left - box.left - HALF_W &&
-                x < text.right - box.left + HALF_W &&
-                y > text.top - box.top - HALF_H &&
-                y < text.bottom - box.top + HALF_H + LIFT;
+                quietAreas.some(
+                    (quiet) =>
+                        x > quiet.left - box.left - HALF_W &&
+                        x < quiet.right - box.left + HALF_W &&
+                        y > quiet.top - box.top - HALF_H &&
+                        y < quiet.bottom - box.top + HALF_H + LIFT,
+                );
 
             tiles = [];
             for (let row = 0; (row - 1) * HALF_H <= height; row++) {

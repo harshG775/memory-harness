@@ -33,3 +33,12 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+<!--SHADECN START-->
+
+- UI is built with shadcn on Base UI. Components live in `src/components/ui/`.
+- Reuse an existing component before writing a new one.
+- Add missing ones with `vp dlx shadcn@latest add <name>`.
+- Use the theme tokens in `src/styles.css`, not literal colours.
+
+<!--SHADECN END-->

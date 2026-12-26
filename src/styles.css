@@ -1,6 +1,6 @@
-/* Hallmark · landing page (/) · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · draw: 57a3c7
- * paper: var(--background) · accent: var(--primary) · display: Recursive casual · body: system sans · hero: Settled · nav: edge-aligned · footer: colophon block
- * signature: one spoken line filed as a memory and used in another app · axes: light/rounded-sans/cool · posture: Restrained · v2.0.0 */
+/* Hallmark · landing page (/) · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · draw: none
+ * paper: var(--background) · accent: var(--primary) · display: Recursive casual · body: system sans · hero: Stage · nav: edge-aligned · footer: colophon block
+ * signature: data moving along wires between your apps and one memory · axes: light/rounded-sans/cool · posture: Restrained · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the safeguards read as documentation; set as tiles of unequal weight */
 /* Hallmark · hero-review: in-thread · ship · finish-review: in-thread · 2 findings · 2 resolved */
 /* Hallmark · reworded "You tell Claude Code" to "You tell your coding agent" · the owner says any MCP app works */
@@ -16,6 +16,16 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
+    --animate-wire: wire 2.4s linear infinite;
+
+    @keyframes wire {
+        from {
+            stroke-dashoffset: 120;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-semantic: var(--semantic);
@@ -110,6 +120,10 @@
     --episodic: oklch(0.52 0.12 62);
     --procedural: oklch(0.5 0.11 158);
 
+    /* Light caught by glass: across its face, and along its edges. */
+    --glass-shine: oklch(1 0 0 / 70%);
+    --glass-edge: oklch(1 0 0 / 100%);
+
     --radius: 0.625rem;
 }
 
@@ -161,6 +175,9 @@
     --semantic: oklch(0.75 0.12 262);
     --episodic: oklch(0.8 0.12 75);
     --procedural: oklch(0.77 0.12 158);
+
+    --glass-shine: oklch(1 0 0 / 14%);
+    --glass-edge: oklch(1 0 0 / 45%);
 }
 
 /* Recursive is for headings only. Files and code use the system monospace, which stays crisp at small sizes. */
@@ -174,6 +191,28 @@
 @utility font-stored {
     font-family: var(--font-mono);
 }
+
+/* A pane of glass in the colour of `--tone`: clear enough to see through, with a glare and lit edges. */
+@utility glass {
+    background-image: linear-gradient(
+        160deg,
+        var(--glass-shine) 0%,
+        color-mix(in oklab, var(--glass-shine) 35%, transparent) 46%,
+        transparent 47%,
+        transparent 75%,
+        color-mix(in oklab, var(--glass-shine) 50%, transparent) 100%
+    );
+    background-color: color-mix(in oklab, var(--tone) 7%, transparent);
+    backdrop-filter: blur(2px) saturate(1.8);
+    box-shadow:
+        inset 0 1px 0 var(--glass-edge),
+        inset 1px 0 0 color-mix(in oklab, var(--glass-edge) 60%, transparent),
+        inset 0 -1px 0 color-mix(in oklab, var(--tone) 45%, transparent),
+        inset 0 0 10px color-mix(in oklab, var(--tone) 18%, transparent),
+        0 10px 24px -10px color-mix(in oklab, var(--tone) 55%, transparent);
+}
+
+/* Glass for panels with a lot to read: frosted enough to keep text clear of what's behind. */
 
 /* Markdown preview in the app's colours. The tokens already change in dark mode. */
 @utility prose-app {

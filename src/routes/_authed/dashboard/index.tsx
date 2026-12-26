@@ -32,7 +32,7 @@ function Overview() {
     const connect = (
         <section className="space-y-3">
             <h2 className="font-said text-lg font-bold">{appCount === 0 ? "Connect an app" : "Connect another app"}</h2>
-            <ConnectTabs mcpUrl={mcpUrl} />
+            <ConnectTabs mcpUrl={mcpUrl} hasTryStep={appCount === 0 || recent.length > 0} />
             {appCount > 0 && (
                 <p className="text-sm text-muted-foreground">
                     {appCount === 1 ? "1 app is" : `${appCount} apps are`} connected.{" "}
