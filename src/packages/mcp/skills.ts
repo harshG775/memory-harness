@@ -3,7 +3,7 @@ import type { Skill, SkillSource } from "@modelcontextprotocol/server/ext/skills
 import { manifestEntry } from "#/packages/skill/skill-entry";
 import { BUILT_IN_SKILL, isSkillFile, MANIFEST, skillContent, skillPath } from "#/packages/skill/skill-path";
 
-import builtInManifest from "./memory-harness/SKILL.md?raw";
+import builtInManifest from "./prompts/skills/memory-harness/SKILL.md?raw";
 
 // What the source reads from, already limited to one user. See packages/skill/skill-store.ts.
 export type SkillStore = {

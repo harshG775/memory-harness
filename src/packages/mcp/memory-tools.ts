@@ -12,20 +12,20 @@ import {
 } from "#/packages/memory/memory-store";
 import { MEMORY_FOLDERS, memoryPathSchema, type MemoryFolder } from "#/packages/memory/virtual-path";
 
+import { ARGUMENT_TEXT, TOOL_TEXT } from "./prompts/tools";
 import { reply } from "./reply";
 
 export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
         "memory_write",
         {
-            title: "Write memory",
-            description: "Create or replace one long-term memory, a markdown file, and index it for search.",
+            ...TOOL_TEXT.memory_write,
             inputSchema: z.object({
-                path: memoryPathSchema.describe("<type>/<category>/<kebab-case-name>.md, e.g. semantic/you/profile.md"),
-                content: z.string().min(1).describe("The complete markdown, including any frontmatter"),
+                path: memoryPathSchema.describe(ARGUMENT_TEXT.memory_write.path),
+                content: z.string().min(1).describe(ARGUMENT_TEXT.memory_write.content),
                 if_version: z
                     .union([z.literal("new"), z.coerce.number().int().positive()])
-                    .describe('"new" to create, or the version from memory_read to replace'),
+                    .describe(ARGUMENT_TEXT.memory_write.if_version),
             }),
         },
         async ({ path, content, if_version }) =>
@@ -35,9 +35,7 @@ export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
         "memory_list",
         {
-            title: "List memories",
-            description:
-                "List every memory. Ones with deletedAt set are in the recycle bin: not current, but restorable.",
+            ...TOOL_TEXT.memory_list,
             inputSchema: z.object({
                 folder: z.enum(MEMORY_FOLDERS as [MemoryFolder, ...MemoryFolder[]]).optional(),
             }),
@@ -48,9 +46,7 @@ export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
         "memory_read",
         {
-            title: "Read memory",
-            description:
-                "Get the content and version of one memory. deletedCopies holds older ones at this path from the recycle bin, which are not current.",
+            ...TOOL_TEXT.memory_read,
             inputSchema: z.object({ path: memoryPathSchema }),
         },
         async ({ path }) => {
@@ -67,11 +63,10 @@ export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
         "memory_delete",
         {
-            title: "Delete memory",
-            description: "Move one memory to the recycle bin. It can be restored with memory_restore.",
+            ...TOOL_TEXT.memory_delete,
             inputSchema: z.object({
                 path: memoryPathSchema,
-                if_version: z.coerce.number().int().positive().describe("The version from memory_read"),
+                if_version: z.coerce.number().int().positive().describe(ARGUMENT_TEXT.memory_delete.if_version),
             }),
         },
         async ({ path, if_version }) => {
@@ -83,10 +78,8 @@ export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
         "memory_restore",
         {
-            title: "Restore memory",
-            description:
-                "Bring a memory back from the recycle bin. Restore one only when it is needed again. Fails if a newer memory is at its path: merge them with memory_write, or delete the newer one first.",
-            inputSchema: z.object({ id: z.string().describe("The id of the deleted memory") }),
+            ...TOOL_TEXT.memory_restore,
+            inputSchema: z.object({ id: z.string().describe(ARGUMENT_TEXT.memory_restore.id) }),
         },
         async ({ id }) => reply(await restoreMemory(userId, id)),
     );
@@ -94,9 +87,7 @@ export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
         "memory_search",
         {
-            title: "Search memory",
-            description:
-                "Find memories by meaning. Returns the closest paths with a short preview of each. Results with deletedAt are in the recycle bin and are not current.",
+            ...TOOL_TEXT.memory_search,
             inputSchema: z.object({
                 query: z.string().min(1),
                 limit: z.coerce.number().int().min(1).max(20).default(5),

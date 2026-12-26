@@ -1,7 +1,7 @@
 import { toneOf } from "#/components/memory-folders";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 // The skill the server really ships, so this stays true to it.
-import BUILT_IN_MANIFEST from "#/packages/mcp/memory-harness/SKILL.md?raw";
+import BUILT_IN_MANIFEST from "#/packages/mcp/prompts/skills/memory-harness/SKILL.md?raw";
 import { BUILT_IN_SKILL, MANIFEST } from "#/packages/skill/skill-path";
 
 const SAMPLE_MANIFEST = `---

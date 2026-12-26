@@ -13,6 +13,20 @@ The user may call it "mh".
 2. If a memory covers it, read it with `memory_read` and write the whole file back with its version as `if_version`.
 3. Otherwise create it with `if_version: "new"`.
 
+## Which folder
+
+Every memory uses the `memory/v1` frontmatter below. The folder decides what goes in the file and which headings it has.
+
+| Folder              | What goes in it                                                                   | One file per                                      | Headings |
+| ------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- | -------- |
+| `semantic/you`      | Facts about the user, and preferences that hold in any project                    | Subject, such as `profile.md` or `preferences.md` | Semantic |
+| `semantic/people`   | Who someone is to the user, and what matters about them                           | Person                                            | Semantic |
+| `semantic/topics`   | A subject the user keeps coming back to, not tied to one project                  | Topic                                             | Semantic |
+| `semantic/areas`    | An ongoing project or responsibility: its decisions, stack, state and preferences | Project or responsibility                         | Semantic |
+| `episodic/sessions` | What happened and was decided in one conversation                                 | Conversation                                      | Sessions |
+
+Before writing to `semantic/you`, ask whether it would still be true in an unrelated project. If not, it belongs in that project's `semantic/areas` file. "Keep commit messages short" goes in `you`; "the landing page backdrop goes on the hero only" goes in `areas`.
+
 ## Sources
 
 Every memory starts with YAML frontmatter containing `schema: memory/v1` and a `sources` list:
