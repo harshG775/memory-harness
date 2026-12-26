@@ -107,7 +107,9 @@ describe("the built-in skill", () => {
     it("is listed beside the user's skills, once", async () => {
         const { result } = await call("skills/list", {}, served);
         expect(result.skills.map((skill: any) => skill.frontmatter.name)).toEqual(["memory-harness", "release"]);
-        expect(result.skills[0].frontmatter.description).toMatch(/^Use when saving a session summary/);
+        expect(result.skills[0].frontmatter.description).toMatch(
+            /^Use when saving a session summary or any other memory/,
+        );
         expect(result.skills[0].resources.map((resource: any) => resource.uri)).toEqual([
             "skill://memory-harness/SKILL.md",
         ]);
@@ -115,6 +117,15 @@ describe("the built-in skill", () => {
 
     it("can be read", async () => {
         const { result } = await call("resources/read", { uri: "skill://memory-harness/SKILL.md" }, served);
-        expect(result.contents[0].text).toContain("# Using memory-harness");
+        const content = result.contents[0].text as string;
+        expect(content).toContain("# Using memory-harness");
+        expect(content).toContain("## Sources");
+        expect(content).toContain("schema: memory/v1");
+        expect(content).toContain("## Semantic memories");
+        expect(content).toContain("## Sessions");
+        expect(content).toContain("## Both formats");
+        expect(content).toContain("## Memory Content");
+        expect(content).toContain("## Summary");
+        expect(content).toContain("Preserve the `sources` and `artifacts` entries from both files");
     });
 });

@@ -1,6 +1,6 @@
 ---
 name: memory-harness
-description: Use when saving a session summary, tidying or merging memories, or restoring something deleted in memory-harness (mh).
+description: Use when saving a session summary or any other memory, tidying or merging memories, or restoring something deleted in memory-harness (mh).
 ---
 
 # Using memory-harness
@@ -13,17 +13,103 @@ The user may call it "mh".
 2. If a memory covers it, read it with `memory_read` and write the whole file back with its version as `if_version`.
 3. Otherwise create it with `if_version: "new"`.
 
-## Session summaries
+## Sources
 
-Path: `episodic/sessions/YYYY-MM-DD-topic.md`
+Every memory starts with YAML frontmatter containing `schema: memory/v1` and a `sources` list:
 
-Include what was decided, why, and what's left to do. Leave out the chat itself.
+```yaml
+---
+schema: memory/v1
+sources:
+    - platform: chatgpt
+      source_type: conversation
+    - platform: gemini
+      source_type: saved_info
+      source_id: memory_789
+---
+```
+
+- `platform` identifies the app or platform where the information came from, such as `chatgpt`, `claude`, or `gemini`.
+- `source_type` describes the source, such as `conversation`, `saved_info`, or `document`. The values are not restricted to these examples.
+- `source_id` is optional. Include it only when the identifier was actually provided. Never make one up.
+- Keep every existing source. Add the current source only if an equivalent entry is not already present.
+- Do not remove distinct source entries or treat different source IDs as duplicates.
+- An optional `artifacts` list may reference saved artifacts. Each entry has a real artifact `path` and a `relationship` of `reference`, `evidence`, or `output`. Use only paths returned by an artifact tool or already present in the memory. Preserve existing artifact references.
+
+```yaml
+artifacts:
+    - path: artifacts/my-app/home.html
+      relationship: output
+```
+
+## Semantic memories
+
+Facts that are true now and accumulated knowledge that should remain useful across conversations. Store them under `semantic/<category>/<name>.md`, using the existing categories: `you`, `people`, `topics`, and `areas`.
+
+One subject per file. When a fact changes, update the existing memory instead of adding a second version.
+
+Use these sections:
+
+```markdown
+## Memory Content
+
+The remembered information itself.
+
+## Context
+
+Background and supporting information.
+
+## Evidence
+
+What shows it's true, such as what the user said or did.
+
+## Notes
+
+Anything else that helps.
+```
+
+`## Memory Content` is required. The other sections are optional.
+
+## Sessions
+
+Record what happened in one conversation. Use the path `episodic/sessions/YYYY-MM-DD-topic.md`, with the actual date of the session.
+
+Use these sections:
+
+```markdown
+## Summary
+
+What the session was about and what happened. Leave out the chat itself.
+
+## Decisions
+
+What was decided, and why.
+
+## Open Items
+
+What's left to do.
+
+## Notes
+
+Anything else that helps.
+```
+
+`## Summary` is required. The other sections are optional. Sessions are historical records: do not rewrite an old session to reflect newer facts.
+
+## Both formats
+
+- Always write the required primary section: `## Memory Content` for semantic memories or `## Summary` for sessions.
+- Omit optional sections that have nothing meaningful to say.
+- When rewriting an older memory, move its content into the appropriate sections without losing relevant information.
+- Preserve existing `sources` and `artifacts` frontmatter entries when updating or rewriting.
+- A lasting fact discovered in a session also belongs in the appropriate semantic memory.
 
 ## Merging memories
 
 1. Read both.
-2. Write one that holds what's still true from both. Where they disagree, keep the newer fact.
-3. Delete the other with `memory_delete`.
+2. Write one memory that retains what is still true from both. Where facts disagree, keep the newer fact when the evidence supports that it supersedes the older one.
+3. Preserve the `sources` and `artifacts` entries from both files. Do not discard distinct provenance or artifact references.
+4. Delete the other with `memory_delete`.
 
 ## When a memory gets too big
 

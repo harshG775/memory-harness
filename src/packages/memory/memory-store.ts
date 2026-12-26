@@ -4,6 +4,7 @@ import { db } from "#/packages/db";
 import { memory } from "#/packages/db/schema";
 
 import { deleteVector, EMBEDDING_MODEL, queryVectors, upsertVector } from "./embeddings";
+import { splitFrontmatter } from "./frontmatter";
 import type { MemoryFolder, MemoryPath } from "./virtual-path";
 
 // Keeps a memory small enough to embed as one vector.
@@ -153,7 +154,8 @@ export async function searchMemories(userId: string, query: string, limit: numbe
         const row = rows.find((candidate) => candidate.id === id);
         if (!row) return [];
         const { path, version, content, deletedAt } = row;
-        const result = { path, version, score, preview: content.slice(0, 300) };
+        // The body only, or the frontmatter would take most of the preview.
+        const result = { path, version, score, preview: splitFrontmatter(content).body.trim().slice(0, 300) };
         return [deletedAt ? { ...result, id, deletedAt } : result];
     });
 }

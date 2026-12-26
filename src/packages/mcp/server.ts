@@ -24,7 +24,10 @@ This server is ${SERVER_NAME}. The user may call it "${SERVER_SHORT_NAME}".
 ## Memory
 - Search before asking the user for context or creating a memory. Update an existing one rather than duplicating it.
 - Save lasting facts, not routine chat. Each memory is at most ${MAX_MEMORY_BYTES} bytes.
-- Name a session in episodic/sessions by date: YYYY-MM-DD-topic.md.
+- Start each memory with frontmatter \`schema: memory/v1\` and \`sources\` (each has \`platform\`, \`source_type\`, and \`source_id\` only if you were given one).
+- semantic/ memories are current facts: \`## Memory Content\`, then optional \`## Context\`, \`## Evidence\`, \`## Notes\`.
+- A session records one conversation at episodic/sessions/YYYY-MM-DD-topic.md: \`## Summary\`, then optional \`## Decisions\`, \`## Open Items\`, \`## Notes\`. Don't rewrite old sessions.
+- When rewriting or merging, keep the content and the \`sources\` and \`artifacts\` entries.
 
 Folders ("you" below means the user):
 ${FOLDER_LIST}
@@ -34,7 +37,7 @@ ${FOLDER_LIST}
 
 ## Skills
 - Skills are instructions from the user and this server. You can read them but not create or change them.
-- Before saving a session summary, merging or splitting memories, or restoring something deleted, use the ${BUILT_IN_SKILL} skill (skill://${BUILT_IN_SKILL}/${MANIFEST}) if your app supports skills.`;
+- Before writing or merging memories, or restoring something deleted, use the ${BUILT_IN_SKILL} skill (skill://${BUILT_IN_SKILL}/${MANIFEST}) if your app supports skills.`;
 
 const skillsOf = (userId: string): SkillStore => ({
     manifests: (name) => readManifests(userId, name),
