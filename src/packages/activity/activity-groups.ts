@@ -32,6 +32,7 @@ const artifacts = (n: number) => count(n, "artifact");
 // Each tool's name on the page, and how a burst of its calls reads.
 const TOOLS: Record<string, { title: string; did: (n: number) => string }> = {
     memory_write: { title: "Write memory", did: (n) => `saved ${memories(n)}` },
+    memory_patch: { title: "Edit memory", did: (n) => `edited ${memories(n)}` },
     memory_read: { title: "Read memory", did: (n) => `read ${memories(n)}` },
     memory_search: { title: "Search memory", did: (n) => (n === 1 ? "searched once" : `searched ${n} times`) },
     memory_list: { title: "List memories", did: () => "listed memories" },

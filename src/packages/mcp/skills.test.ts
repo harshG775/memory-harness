@@ -107,9 +107,7 @@ describe("the built-in skill", () => {
     it("is listed beside the user's skills, once", async () => {
         const { result } = await call("skills/list", {}, served);
         expect(result.skills.map((skill: any) => skill.frontmatter.name)).toEqual(["memory-harness", "release"]);
-        expect(result.skills[0].frontmatter.description).toMatch(
-            /^Use when saving a session summary or any other memory/,
-        );
+        expect(result.skills[0].frontmatter.description).toMatch(/^Use when merging or tidying memories/);
         expect(result.skills[0].resources.map((resource: any) => resource.uri)).toEqual([
             "skill://memory-harness/SKILL.md",
         ]);

@@ -61,11 +61,11 @@ Then run `/mcp` to sign in. The dashboard's overview page has the steps for Clau
 
 ### Tools
 
-| Area      | Tools                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| Memory    | `memory_write`, `memory_read`, `memory_list`, `memory_search`, `memory_delete`, `memory_restore` |
-| Artifacts | `artifact_write`, `artifact_read`, `artifact_list`, `artifact_delete`, `artifact_restore`        |
-| Health    | `ping`                                                                                           |
+| Area      | Tools                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------------- |
+| Memory    | `memory_write`, `memory_patch`, `memory_read`, `memory_list`, `memory_search`, `memory_delete`, `memory_restore` |
+| Artifacts | `artifact_write`, `artifact_read`, `artifact_list`, `artifact_delete`, `artifact_restore`                        |
+| Health    | `ping`                                                                                                           |
 
 ## Run it locally
 

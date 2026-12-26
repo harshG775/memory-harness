@@ -1,6 +1,6 @@
 ---
 name: memory-harness
-description: Use when saving a session summary or any other memory, tidying or merging memories, or restoring something deleted in memory-harness (mh).
+description: Use when merging or tidying memories, restoring something deleted, or linking artifacts to a memory in memory-harness (mh).
 ---
 
 # Using memory-harness
@@ -10,7 +10,7 @@ The user may call it "mh".
 ## Saving
 
 1. Search first with `memory_search`.
-2. If a memory covers it, read it with `memory_read` and write the whole file back with its version as `if_version`.
+2. If a memory covers it, read it with `memory_read`. Change part of it with `memory_patch`, or write the whole file back with `memory_write`. Both take its version as `if_version`.
 3. Otherwise create it with `if_version: "new"`.
 
 ## Which folder
@@ -54,6 +54,14 @@ sources:
 artifacts:
     - path: artifacts/my-app/home.html
       relationship: output
+```
+
+## Description
+
+An optional `description` line in the frontmatter says in one sentence what the file covers. Search shows it in place of a preview, so update it when a change makes it wrong.
+
+```yaml
+description: Stack, decisions and open issues of the my-app project.
 ```
 
 ## Semantic memories
@@ -130,5 +138,7 @@ Anything else that helps.
 A memory holds at most 16,000 bytes. Split it by subject into smaller files.
 
 ## Deleted items
+
+Deleted items are left out unless you pass `include_deleted` to `memory_search`, `memory_list` or `artifact_list`. `memory_read` previews deleted copies, and returns them in full with `include_deleted`, which is what merging one needs.
 
 Results with `deletedAt` are in the recycle bin and aren't current. Restore one with `memory_restore` only if it's needed again. If a newer memory is at its path, merge the two instead.

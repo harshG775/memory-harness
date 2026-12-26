@@ -8,16 +8,21 @@ export const TOOL_TEXT = {
     },
     memory_write: {
         title: "Write memory",
-        description: "Create or replace one long-term memory, a markdown file, and index it for search.",
+        description:
+            "Create a long-term memory, a markdown file, or replace all of one, and index it for search. To change part of one, use memory_patch.",
+    },
+    memory_patch: {
+        title: "Edit memory",
+        description: "Change part of one memory without sending the rest: replace a piece of text that appears once.",
     },
     memory_list: {
         title: "List memories",
-        description: "List every memory. Ones with deletedAt set are in the recycle bin: not current, but restorable.",
+        description: "List the current memories with their versions, without their content.",
     },
     memory_read: {
         title: "Read memory",
         description:
-            "Get the text and version of one memory. deletedCopies holds older ones at this path from the recycle bin, which are not current.",
+            "Get the text and version of one memory. deletedCopies previews older ones at this path from the recycle bin, which are not current.",
     },
     memory_delete: {
         title: "Delete memory",
@@ -31,7 +36,7 @@ export const TOOL_TEXT = {
     memory_search: {
         title: "Search memory",
         description:
-            "Find memories by meaning. Returns the closest paths with a short preview of each. Results with deletedAt are in the recycle bin and are not current.",
+            "Find memories by meaning. Returns the closest paths with each one's description or a short preview. Read a memory for the rest.",
     },
     artifact_write: {
         title: "Write artifact",
@@ -40,12 +45,12 @@ export const TOOL_TEXT = {
     },
     artifact_list: {
         title: "List artifacts",
-        description:
-            "List saved files without their content. Ones with deletedAt set are in the recycle bin: not current, but restorable.",
+        description: "List the saved files with their sizes and versions, without their content.",
     },
     artifact_read: {
         title: "Read artifact",
-        description: "Get the text and version of one saved file.",
+        description:
+            "Get the text and version of one saved file. A long file comes in parts, without a version. Never save a part with artifact_write, which replaces the whole file.",
     },
     artifact_delete: {
         title: "Delete artifact",
@@ -64,13 +69,26 @@ export const ARGUMENT_TEXT = {
         content: "The complete markdown, including any frontmatter",
         if_version: '"new" to create, or the version from memory_read to replace',
     },
+    memory_patch: {
+        old_text: "The text to replace, copied exactly from the memory. It must appear only once.",
+        new_text: "What to put there. Empty removes old_text.",
+        if_version: "The memory's current version",
+    },
+    memory_list: { include_deleted: "Also list the recycle bin, with the ids memory_restore takes" },
+    memory_read: { include_deleted: "Return the deleted copies in full instead of previews" },
+    memory_search: { include_deleted: "Also search the recycle bin. Results with deletedAt are not current." },
     memory_delete: { if_version: "The version from memory_read" },
     memory_restore: { id: "The id of the deleted memory" },
+    artifact_list: { include_deleted: "Also list the recycle bin, with the ids artifact_restore takes" },
+    artifact_read: {
+        offset: "The character to start at, such as nextOffset from the last part",
+        max_chars: "The most characters to return. Raise it to get a whole long file and its version.",
+    },
     artifact_write: {
         path: "artifacts/<project>/<name>.<ext>, e.g. artifacts/my-app/home.html",
         content: "The complete file as text, up to 1 MB",
         if_version: '"new" to create, or the version from artifact_read to replace',
     },
-    artifact_delete: { if_version: "The version from artifact_read" },
-    artifact_restore: { id: "The id of the deleted file, from artifact_list" },
+    artifact_delete: { if_version: "The version from artifact_read or artifact_list" },
+    artifact_restore: { id: "The id of the deleted file, from artifact_list with include_deleted" },
 };

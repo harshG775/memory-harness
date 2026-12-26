@@ -42,3 +42,5 @@ release. Add a tool name to select part of the graph. For example, run
 - Use the theme tokens in `src/styles.css`, not literal colours.
 
 <!--SHADECN END-->
+
+- MCP tools are lean by default: reply with the least that answers the call. Anything more, such as deleted items, full copies or a whole large file, needs an explicit argument.

@@ -115,15 +115,18 @@ describe("memory_read", () => {
         expect(invalid.text).toContain("semantic/you");
     });
 
-    it("marks a deleted memory and returns what it held", async () => {
-        await write("semantic/areas/old.md", "gone");
+    it("marks a deleted memory, previews it, and returns it in full when asked", async () => {
+        const content = "b".repeat(500);
+        await write("semantic/areas/old.md", content);
         await call("memory_delete", { path: "semantic/areas/old.md", if_version: 1 });
 
         const { value } = await read("semantic/areas/old.md");
         expect(value).toMatchObject({ path: "semantic/areas/old.md", isDeleted: true });
         expect(value.text).toBeUndefined();
-        expect(value.deletedCopies[0].text).toBe("gone");
-        expect(value.deletedCopies[0]).not.toHaveProperty("content");
+        expect(value.deletedCopies[0].preview).toHaveLength(200);
+
+        const full = await read("semantic/areas/old.md", { include_deleted: true });
+        expect(full.value.deletedCopies[0].text).toBe(content);
     });
 
     // Last, because it breaks the table for a moment.
