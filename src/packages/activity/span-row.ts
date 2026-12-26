@@ -26,7 +26,7 @@ export function detailOf(args: Record<string, unknown> | undefined, reply: unkno
         return [count, ...paths].join("\n").slice(0, 1000);
     }
     const found = (reply ?? {}) as Record<string, unknown>;
-    const content = [args?.content, found.content].find((value) => typeof value === "string");
+    const content = [args?.content, found.text].find((value) => typeof value === "string");
     const facts = [
         content !== undefined && `${new TextEncoder().encode(content).length} bytes`,
         typeof found.version === "number" && `version ${found.version}`,

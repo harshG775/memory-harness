@@ -13,7 +13,7 @@ import {
 import { MEMORY_FOLDERS, memoryPathSchema, type MemoryFolder } from "#/packages/memory/virtual-path";
 
 import { ARGUMENT_TEXT, TOOL_TEXT } from "./prompts/tools";
-import { reply } from "./reply";
+import { asText, reply } from "./reply";
 
 export function registerMemoryTools(server: McpServer, userId: string) {
     server.registerTool(
@@ -54,8 +54,8 @@ export function registerMemoryTools(server: McpServer, userId: string) {
             const deletedCopies = await readDeletedMemories(userId, path);
             if (!found && deletedCopies.length === 0) throw new Error(`No memory at ${path}`);
             return reply({
-                ...(found ?? { path, isDeleted: true }),
-                ...(deletedCopies.length > 0 && { deletedCopies }),
+                ...(found ? asText(found) : { path, isDeleted: true }),
+                ...(deletedCopies.length > 0 && { deletedCopies: deletedCopies.map(asText) }),
             });
         },
     );

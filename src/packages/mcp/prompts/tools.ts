@@ -17,7 +17,7 @@ export const TOOL_TEXT = {
     memory_read: {
         title: "Read memory",
         description:
-            "Get the content and version of one memory. deletedCopies holds older ones at this path from the recycle bin, which are not current.",
+            "Get the text and version of one memory. deletedCopies holds older ones at this path from the recycle bin, which are not current.",
     },
     memory_delete: {
         title: "Delete memory",
@@ -45,7 +45,7 @@ export const TOOL_TEXT = {
     },
     artifact_read: {
         title: "Read artifact",
-        description: "Get the content and version of one saved file.",
+        description: "Get the text and version of one saved file.",
     },
     artifact_delete: {
         title: "Delete artifact",

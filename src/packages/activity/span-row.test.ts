@@ -2,7 +2,7 @@ import { SpanStatusCode } from "@opentelemetry/api";
 import type { ReadableSpan } from "@opentelemetry/sdk-trace";
 import { describe, expect, it } from "vite-plus/test";
 
-import { CLIENT_ATTRIBUTE, rowFromSpan, TARGET_ATTRIBUTE, targetOf, USER_ATTRIBUTE } from "./span-row";
+import { detailOf, CLIENT_ATTRIBUTE, rowFromSpan, TARGET_ATTRIBUTE, targetOf, USER_ATTRIBUTE } from "./span-row";
 
 function span(attributes: Record<string, string> = {}, code = SpanStatusCode.UNSET, scope?: string) {
     return {
@@ -50,5 +50,11 @@ describe("targetOf", () => {
         expect(targetOf({ path: "semantic/you/profile.md", content: "secret" })).toBe("semantic/you/profile.md");
         expect(targetOf({ query: "x".repeat(500) })).toHaveLength(200);
         expect(targetOf({ id: "1", content: "secret" })).toBeUndefined();
+    });
+});
+
+describe("detailOf", () => {
+    it("counts the bytes of what was read", () => {
+        expect(detailOf({ path: "a" }, { version: 2, text: "tea" })).toBe("3 bytes, version 2");
     });
 });

@@ -11,7 +11,7 @@ import {
 } from "#/packages/artifact/artifact-store";
 
 import { ARGUMENT_TEXT, TOOL_TEXT } from "./prompts/tools";
-import { reply } from "./reply";
+import { asText, reply } from "./reply";
 
 export function registerArtifactTools(server: McpServer, userId: string) {
     server.registerTool(
@@ -48,7 +48,7 @@ export function registerArtifactTools(server: McpServer, userId: string) {
         async ({ path }) => {
             const found = await readArtifact(userId, path);
             if (!found) throw new Error(`No artifact at ${path}. artifact_list shows what is saved or deleted.`);
-            return reply(found);
+            return reply(asText(found));
         },
     );
 
